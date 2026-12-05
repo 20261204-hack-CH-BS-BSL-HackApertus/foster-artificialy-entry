@@ -53,7 +53,7 @@ docker compose exec -T invoice python3 offline/run.py --pdf-dir /data/test \
 docker compose down
 ```
 
-On Apple silicon, the CPU verification target can run the four collector tests with generated fixtures. Export the image from an ARM64-capable Linux build sandbox. Para ejecutar las cuatro pruebas con datos generados en un Mac con Apple silicon, exporte la imagen desde un entorno Linux con capacidad de compilación para ARM64.
+To run the four collector tests on Apple silicon, first export the CPU verification image from an ARM64-capable Linux build sandbox. Para ejecutar las cuatro pruebas del verificador en un Mac con Apple silicon, primero exporte la imagen de verificación para CPU desde un entorno Linux con capacidad de compilación para ARM64.
 
 ```sh
 docker buildx build --platform linux/arm64 --target verify -t foster-entry:verify \
@@ -67,6 +67,10 @@ container system start
 container image load --input "$VERIFY_ARCHIVE"
 container run --rm foster-entry:verify python3 -m unittest discover -s verify -p 'test_*.py'
 ```
+
+The team checked these commands against the help for Apple’s `container` CLI 1.0.0. On the team Mac, the API server was unregistered with `launchd`, so validation on macOS covered command syntax only. In Azure Container Registry, run `dtat` passed all four collector tests on Ubuntu 24.04 ARM64 with Python 3.12.3. The full ARM64 verification build `dtax` reached its 40-minute limit while installing dependencies. On Linux AMD64, run `dt42` passed all 69 tests in the original suite at revision `1c4bb7e`.
+
+El equipo comprobó las órdenes con la ayuda de la versión 1.0.0 de la CLI `container` de Apple. En el Mac del equipo, el servidor de la API no estaba registrado en `launchd`, por lo que en macOS solo se verificó la sintaxis. En Azure Container Registry, la ejecución `dtat` superó las cuatro pruebas del verificador en Ubuntu 24.04 ARM64 con Python 3.12.3. La compilación completa de verificación para ARM64, `dtax`, alcanzó el límite de 40 minutos durante la instalación de dependencias. En Linux AMD64, la ejecución `dt42` superó las 69 pruebas originales de la revisión `1c4bb7e`.
 
 ## Checkpointed worker · Procesamiento por lotes
 
