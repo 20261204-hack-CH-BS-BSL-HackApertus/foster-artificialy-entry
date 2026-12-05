@@ -1,0 +1,39 @@
+{
+  "azure_cpu_synthetic_tests_passed": {
+    "exposure": 19,
+    "main": 25
+  },
+  "fingerprints": {
+    "azure_fit_receipt_sha256": "06c99e1d9f8e34787d15de0afe8df14bfe39687355c255b782c4ffad04bae76b",
+    "exposure_image_sha256": "2d40a0a466e30585ab72cedf1c462c48d9d36eb804d3d7598caebbeb75418a80",
+    "exposure_private_aggregate_sha256": "22632a23e28559f30cccfaadd158028503418264faac9247a01fadae134154d5",
+    "frozen_predictions_sha256": "541ef1361a87b34d18a0b66fa1c345cb086b2d2dd3109715eaad23de5b47b973",
+    "primary_image_sha256": "50d2ee4c3c76d5448cfd53176c9801f2857f530c0325d13b2227d3fb93d5bc30",
+    "primary_private_aggregate_sha256": "6d7595e250ba8241361ee0f615cc1c7114025b9b223400eb48635102dae7c1aa",
+    "registration_sha256": "971263dde1963d2bd201cde222908f945f93269a958b0a30137495ec1d8b5305"
+  },
+  "focused_pdf_confusion": {
+    "balanced_accuracy": 0.375,
+    "false_approvals": 1,
+    "false_holds": 4,
+    "hold_recall": 0.75,
+    "pay_recall": 0.0,
+    "product": 0.24843749999999998,
+    "true_approvals": 0,
+    "true_holds": 3
+  },
+  "fresh_native_forwards": 0,
+  "knowledge_graph_proof_sha256": "32d33c4984f7fb428709678018c10c04f0bd865c02a4a33e0a8c0b4547a9c2cb",
+  "method": "foster-native-margin-calibration-v1",
+  "native_forwards_reused": 104,
+  "qualified_for_independent_testing": false,
+  "source_files_sha256": {
+    "calibration_score.py": "d6eef01e29be6248e98fb82248048faef5d7c4441ca8257cc506e7112d2b907b",
+    "exposure.py": "e1156e9224b688cdf4698ed39f40527f4c05682e86eb82731ba1f30ebc636e3b",
+    "residual.py": "4a4a5bbf474cda39424b7941358d0319f9ce57b82310d9dedebfb8a178cabc30",
+    "test_calibration_score.py": "edcc0643f72526490ed26b9e6aa48a964a6bce04e118362ba7f5d3cde7cd3876",
+    "test_exposure.py": "8f13a14ba5896b6946f2fb2b561bd91700c8531a8e8fdf8c74bf096759b3a4f3",
+    "test_residual.py": "075a37a4dbcb26df312185fc19b2af9699198ade6fd5d7e658c8707185fcff20"
+  },
+  "status": "development_criteria_failed"
+}
