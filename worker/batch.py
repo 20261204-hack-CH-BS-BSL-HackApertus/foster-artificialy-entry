@@ -19,8 +19,9 @@ from azure.identity import ManagedIdentityCredential
 from azure.storage.blob import ContainerClient, ContentSettings
 
 sys.path[:0] = ["/opt/foster/offline", "/opt/foster/service", "/opt/selfhost"]
-from adapter import Apertus, validate_extraction
-from config import ModelConfig
+from adapter import validate_extraction
+from batch_transport import BatchApertus, BatchTransportError, make_batch_server, record_generation
+from config import ServiceError
 from job import fetch_snapshot
 from ledger import Ledger
 from model import DEFAULT_MANIFEST, MODEL_ID, REVISION, NativeModel
@@ -28,7 +29,6 @@ from pages import MAX_PDF_BYTES
 from run import ID, predict
 from recovery import RecoveringApertus
 from invoice_date import select_field_r7
-from server import make_server
 
 SHA256 = re.compile(r"[0-9a-f]{64}")
 COUNTERS = ("calls", "eos_stops", "length_stops", "prompt_tokens", "generated_tokens", "generation_s")
@@ -131,15 +131,22 @@ def process(doc, identity, container, prefix, ledger, client, native, work):
             row.update(status=status, pages=pages, lookup=lookup, supplier_uid=audit)
             if status == "accepted":
                 row.update(extraction=extraction, disposition=disposition)
+    except BatchTransportError as exc:
+        row.update(status=stage, error_class=type(exc).__name__,
+                   transport={"phase": exc.phase, "kind": exc.kind, "settled": exc.settled})
+    except ServiceError as exc:
+        row.update(status=stage, error_class=type(exc).__name__, transport={"phase": "response_validation",
+                                                                          "settled": True})
     except Exception as exc:
         row.update(status=stage, error_class=type(exc).__name__)
     row["decoder"] = "apertus-grouped-grounded-invoice-v7"
+    row["transport_policy"] = {"request_timeout_s": client.client.request_timeout,
+                               "drain_timeout_s": client.client.drain_timeout}
     row["worker_digest"] = os.environ["FOSTER_WORKER_IMAGE_SHA256"]
     row["shard_attempt"] = int(os.environ.get("FOSTER_ATTEMPT", "0"))
     row["recovery"] = list(client.history)
-    row["generation"] = {k: native.metadata[k] - before[k] for k in COUNTERS}
-    if row["status"] == "accepted" and row["generation"]["calls"] < 2:
-        row.update(status="incomplete_inference", extraction=None, disposition=None)
+    settled = not client.client.request_gate.poisoned and row.get("transport", {}).get("settled", True)
+    record_generation(row, before, native.metadata, COUNTERS, settled=settled)
     row.update(elapsed_s=round(monotonic() - start, 3), finished_utc=now())
     return row
 
@@ -152,6 +159,7 @@ def execute(container, prefix, shard, count):
     if required_manifest_hash and required_manifest_hash != manifest_hash:
         raise ValueError("unexpected_manifest_digest")
     pending = []
+    abandoned_native = False
     counts = Counter()
     total = 0
     for doc in manifest["documents"][shard::count]:
@@ -186,11 +194,11 @@ def execute(container, prefix, shard, count):
             snapshot.mkdir()
             fetch_snapshot(container, expected_prefix, checkpoint, snapshot, cleanup)
             native = NativeModel(snapshot, already_verified=True)
-            with make_server(native, port=0) as server:
+            with make_batch_server(native, port=0) as server:
                 thread = Thread(target=server.serve_forever, daemon=True)
                 thread.start()
                 try:
-                    client = RecoveringApertus(Apertus(ModelConfig("127.0.0.1", server.server_port, MODEL_ID)), native, field_selector=select_field_r7)
+                    client = RecoveringApertus(BatchApertus(server, MODEL_ID), native, field_selector=select_field_r7)
                     report("running")
                     for doc, identity, blob, etag in pending:
                         row = process(doc, identity, container, prefix, ledger, client, native, work)
@@ -198,11 +206,19 @@ def execute(container, prefix, shard, count):
                         counts[result] += 1
                         report("running")
                         print(f"shard={shard} completed={sum(counts.values())}/{total} status={result}", flush=True)
+                        if row["generation_accounting"] == "unresolved":
+                            abandoned_native = server.request_gate.poisoned
+                            break
                 finally:
-                    server.shutdown()
-                    thread.join()
+                    # A timed-out GPU generation may still own this daemon thread. Release the
+                    # listening socket on exit and let the job terminate without another invoice.
+                    if not server.request_gate.poisoned:
+                        server.shutdown()
+                        thread.join()
     complete = counts["accepted"] == total
     report("completed" if complete else "incomplete")
+    if abandoned_native:
+        return 75
     return 0 if complete else 2
 
 
@@ -233,4 +249,8 @@ if __name__ == "__main__":
         frames = [f"{Path(frame.filename).name}:{frame.lineno}" for frame in traceback.extract_tb(error.__traceback__)[-5:]]
         print("batch_failed", type(error).__name__, " ".join(frames), flush=True)
         result = 1
+    if result == 75:
+        # A native CUDA call may still occupy a daemon thread. Checkpoints and shard status
+        # were flushed above. Exit before interpreter teardown can wait on that generation.
+        os._exit(result)
     raise SystemExit(result)
