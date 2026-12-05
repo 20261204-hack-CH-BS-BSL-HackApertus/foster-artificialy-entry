@@ -1,0 +1,281 @@
+{
+  "aca_rate_record": {
+    "meters": {
+      "Standard Memory Active Usage": {
+        "effectiveStartDate": "2022-06-01T00:00:00Z",
+        "meterId": "05396e31-2622-5cc8-9bb4-06d0ac9c6047",
+        "retailPrice": 3e-06,
+        "unitOfMeasure": "1 GiB Second"
+      },
+      "Standard NC T4 v3 GPU Usage": {
+        "effectiveStartDate": "2026-04-01T00:00:00Z",
+        "meterId": "d82c31e0-d182-5823-8e2b-9556c24868a6",
+        "retailPrice": 9.5e-05,
+        "unitOfMeasure": "1 Second"
+      },
+      "Standard vCPU Active Usage": {
+        "effectiveStartDate": "2022-06-01T00:00:00Z",
+        "meterId": "4ea1c35d-d999-57d0-88f2-e689d3475fcd",
+        "retailPrice": 2.4e-05,
+        "unitOfMeasure": "1 Second"
+      }
+    },
+    "queried_utc": "2026-12-05T13:06:45.673340+00:00",
+    "request_url": "https://prices.azure.com/api/retail/prices?%24filter=serviceName+eq+%27Azure+Container+Apps%27+and+armRegionName+eq+%27swedencentral%27+and+priceType+eq+%27Consumption%27",
+    "response_projection_sha256": "578074689711e25462604f6d86a14eb315b70ccba9ca5d6aded724843e471a29"
+  },
+  "bindings": {
+    "baseline_extraction_sha256": "ea0195f8b349fd0abc1a342e9595e57813f8a937cb3e95ec3aa3e3f1ceb284e8",
+    "case_files_sha256": {
+      "expected_sha256": "8784f8229391c098a522f528b8b9f9ce58ad89bd505d04ac6747b9560a5ecf6c",
+      "fixture_sha256": "c3d1938a6e790ea45a2c56dc2eed7542374b3c130461676d1b9b33257167808f",
+      "focused_receipt_sha256": "d1ebfbaf89642ecfde2e4e6fc8f220a4f71b7f2575e49fd14e1e0f24e3fe4cf6",
+      "ledger_sha256": "80f5d8eb111eb9e69c4383dd740f6f0e1cf59de4d6a1e4fb4eb544065a084f57",
+      "manifest_sha256": "40f89634a5d2a6924f2d09fc1ee4d9a7613ce2a8d84f77aee23509a9443ec322",
+      "pdf_sha256": "232afa6badbbe4f3a57e352a2f9a8e5b63294e23e03033af27969c5699b1f8cd",
+      "predictions_sha256": "5b8046d2288374cd421654fda67be7aae535a78dc1b060c2f34332183596a0e1",
+      "records_sha256": "6fba9ae51799cc42a24cd8cbda3f4dad513ea777c436772670176d6e07041a07"
+    },
+    "cpu_template_sha256": "47798cb4371142ad343d081bc051cd494036a2b67fa2736a50d7f40562551d76",
+    "final_extraction_sha256": "57fc970e20003311c91785515cfa39abbac76d6398078f5954ab294809e00677",
+    "fixture_sha256": "c3d1938a6e790ea45a2c56dc2eed7542374b3c130461676d1b9b33257167808f",
+    "gpu_guest_sha256": "43da8fd85c9de39f50bd8dcd402df99119544cfbe92ecece7c1cc3e0719331fe",
+    "gpu_observer_sha256": "9277ecd75766a5405bb75ca0422bfbba13dae8dd85e7c028e2cfb22e11afd3ca",
+    "gpu_registration_sha256": "376c48a88ac11d57201a933b573d84638031b041a35e9d9ca20e5991419fbc10",
+    "gpu_seal_sha256": "d2dcddf353103f72c2590f102e32818fe11021b79edebf1077140f8484a0f1f9",
+    "gpu_template_sha256": "1c7d56801c99ceb8108303f1540c5455a9c82678b38e855571cd38a8db65fa53",
+    "isolation_source_sha256": "9fe5b82816059042636165062c90fec5c8ee8476120e685b24ecac0b71ef2890",
+    "ledger_flags_sha256": "e4ff9fb77cdb7124256377fb41f3c3734f8cf05c813a5c74226c7f100dccfc96",
+    "metric_measurement_sha256": "cc7b69b9d056ffe4bfeef53641956e723788719abae70b034422a0941bdd1448",
+    "ocr_pdf_sha256": "232afa6badbbe4f3a57e352a2f9a8e5b63294e23e03033af27969c5699b1f8cd",
+    "outputs_sha256": {
+      "isolation.json": "8befee8423a210a2f960b6a97eac48fefde6c8b971faecbdf2180e786740abb9",
+      "observation.json": "ea2bb28fc387045eea5ba301f97efa4a00c6299e864a96145c63150279a8e6ab",
+      "predictions.csv": "5b8046d2288374cd421654fda67be7aae535a78dc1b060c2f34332183596a0e1",
+      "receipt.json": "d1ebfbaf89642ecfde2e4e6fc8f220a4f71b7f2575e49fd14e1e0f24e3fe4cf6",
+      "records.jsonl": "6fba9ae51799cc42a24cd8cbda3f4dad513ea777c436772670176d6e07041a07"
+    },
+    "score_aggregate_sha256": "06974662399758fa1e7c11931154f5d53ec102fd9b147f480ebabd6b0f2f8f0a",
+    "scorer_guest_sha256": "6f319be062c5b8645044c38a39c0c8cc4d98d163b1af5aafbecbf9cba7b6fa15",
+    "scorer_registration_sha256": "b4369ab779321fdc7987e23c8692c51537411ec591ef75b3ecf1120c2f10ccbb"
+  },
+  "complete_normalized_extraction_match": false,
+  "complete_raw_extraction_match": false,
+  "cpu_runtime": {
+    "arch": "x86_64",
+    "entry_commit": "317ad7516869c12ab521a4622df334d05c6ae6fa67287c6b2f9a05d0d7f6c80f",
+    "expected_cpu_image": "workbench/competition-official-score@sha256:be9e8a389faa9ddc66d74d2356051f77a3b1b8e39f8bfffe66369c7e79aed235",
+    "os": "Ubuntu 24.04",
+    "packages": {
+      "azure-identity": "1.27.1",
+      "azure-storage-blob": "12.31.1",
+      "pandas": "2.3.3",
+      "pydantic": "2.14.4"
+    },
+    "python": "3.12.3",
+    "sqlite": {
+      "selected_writer": "3.37.2",
+      "selected_writer_source": "jammy",
+      "system": "3.45.1"
+    }
+  },
+  "data_custody": "case_only_image",
+  "entry_source": "317ad7516869c12ab521a4622df334d05c6ae6fa67287c6b2f9a05d0d7f6c80f",
+  "executions": {
+    "native_aca": {
+      "end_utc": "2026-12-05T13:20:16+00:00",
+      "estimated_usd_using_provider_wall": 0.13559,
+      "execution": "job-apertus-selfhost-1fitizt",
+      "gross_retail_usd_per_active_replica_second": 0.000455,
+      "memory_gib": 56,
+      "provider_wall_seconds": 298.0,
+      "region": "swedencentral",
+      "start_utc": "2026-12-05T13:15:18+00:00",
+      "status": "Succeeded",
+      "t4_count": 1,
+      "vcpus": 8,
+      "worker_elapsed_seconds": 175.773
+    },
+    "preflight_acr": {
+      "estimated_usd": 0.031991,
+      "execution": "dtpc",
+      "receipt_sha256": "4c4a0e386f9a1054f0d4524e98f126bd3db00d5043a1a309567c501ba4bb6894",
+      "seconds": 159.957187,
+      "status": "Succeeded",
+      "vcpus": 2
+    },
+    "scoring_aca": {
+      "end_utc": "2026-12-05T13:28:00+00:00",
+      "estimated_usd_using_provider_wall": 0.00204,
+      "execution": "job-apertus-sandbox-8kgo94w",
+      "gross_retail_usd_per_active_replica_second": 6e-05,
+      "memory_gib": 4,
+      "provider_wall_seconds": 34.0,
+      "region": "swedencentral",
+      "start_utc": "2026-12-05T13:27:26+00:00",
+      "status": "Succeeded",
+      "vcpus": 2
+    }
+  },
+  "focused_fields": {
+    "issuer.uid": {
+      "generation": {
+        "calls": 2,
+        "eos_stops": 0,
+        "generated_tokens": 2,
+        "generation_s": 3.435518983999941,
+        "length_stops": 2,
+        "prompt_tokens": 771
+      },
+      "model_calls": 2,
+      "status": "selected"
+    },
+    "payment.iban": {
+      "generation": {
+        "calls": 0,
+        "eos_stops": 0,
+        "generated_tokens": 0,
+        "generation_s": 0,
+        "length_stops": 0,
+        "prompt_tokens": 0
+      },
+      "model_calls": 0,
+      "status": "retained"
+    }
+  },
+  "metric": {
+    "disposition_correct": true,
+    "expected_nonnull_fields": 10,
+    "expected_null_fields": 5,
+    "fields": 15,
+    "normalized_match_by_field": {
+      "currency": true,
+      "due_on": true,
+      "issued_on": true,
+      "issuer.address.city": true,
+      "issuer.address.country": false,
+      "issuer.address.house_number": true,
+      "issuer.address.street": true,
+      "issuer.address.zip": true,
+      "issuer.name": true,
+      "issuer.uid": true,
+      "number": true,
+      "payment.iban": true,
+      "payment.reference": true,
+      "subtotal": true,
+      "total": true
+    },
+    "normalized_matches": 14,
+    "normalized_nonnull_matches": 10,
+    "official": {
+      "classification_score": 1.0,
+      "extraction_score": 0.9846153846153847,
+      "leaderboard_score": 0.9846153846153847,
+      "present_classes": 1
+    },
+    "raw_exact_by_field": {
+      "currency": true,
+      "due_on": true,
+      "issued_on": true,
+      "issuer.address.city": true,
+      "issuer.address.country": false,
+      "issuer.address.house_number": true,
+      "issuer.address.street": true,
+      "issuer.address.zip": true,
+      "issuer.name": true,
+      "issuer.uid": true,
+      "number": true,
+      "payment.iban": true,
+      "payment.reference": true,
+      "subtotal": true,
+      "total": true
+    },
+    "raw_exact_matches": 14,
+    "raw_exact_nonnull_matches": 10
+  },
+  "model": {
+    "checked_finite_logits": true,
+    "context_tokens": 4096,
+    "device": "Tesla T4",
+    "dtype": "float32",
+    "manifest_sha256": "267c7c5bc55ea0b30c6f2148bf0a8c172143524ee112d8cec6fa9ebbb59705e4",
+    "model": "swiss-ai/Apertus-v1.5-8B",
+    "native_class": "Apertus1p5ForConditionalGeneration",
+    "quantization": "NF4-double",
+    "quantized_language_projections": 192,
+    "revision": "1519de0ae7f3d114879291810a58259966f64c99"
+  },
+  "model_bytes": 18440292771,
+  "model_files": 14,
+  "native_phases": {
+    "focused_decision_generation": {
+      "calls": 1,
+      "eos_stops": 1,
+      "generated_tokens": 10,
+      "generation_s": 2.1921621750000213,
+      "length_stops": 0,
+      "prompt_tokens": 291
+    },
+    "focused_generation": {
+      "calls": 3,
+      "eos_stops": 1,
+      "generated_tokens": 12,
+      "generation_s": 5.6276811589999625,
+      "length_stops": 2,
+      "prompt_tokens": 1062
+    },
+    "r8_generation": {
+      "calls": 6,
+      "eos_stops": 6,
+      "generated_tokens": 359,
+      "generation_s": 41.206070434999674,
+      "length_stops": 0,
+      "prompt_tokens": 1805
+    },
+    "total_generation": {
+      "calls": 9,
+      "eos_stops": 7,
+      "generated_tokens": 371,
+      "generation_s": 46.83375159399964,
+      "length_stops": 2,
+      "prompt_tokens": 2867
+    }
+  },
+  "native_workload_image": "acrapertus8e27a79552.azurecr.io/workbench/sponsor-native-payload@sha256:9e3731932c50c4368dcd4332348fa472c6d22a466c1c5ad1f6aea06336c03cd3",
+  "observed_network": {
+    "hf_hub_disable_telemetry": true,
+    "hf_hub_offline": true,
+    "isolation_mode": "python_socket_audit_guard",
+    "kernel_network_isolation": false,
+    "native_and_subprocess_egress_measured": false,
+    "python_pipeline_socket_events": {
+      "allowed_loopback_bind": 1,
+      "allowed_loopback_connect": 7,
+      "denied_address": 0,
+      "denied_dns": 0,
+      "denied_family_or_protocol": 1,
+      "denied_other_socket_event": 0
+    },
+    "unhooked_child_ipv4_no_route_measured": false,
+    "visible_interfaces": [
+      "eth0",
+      "lo"
+    ]
+  },
+  "pages_ocr": 1,
+  "peak_gpu_allocated_bytes": 11604776448,
+  "precommitted_source": "3e435ec1e3809edaf78590a1239848d4fd3a7a1b1ae1b06873a89d622e0dc5e3",
+  "prior_preflight_file": "ubuntu-preflight.json",
+  "rows": 1,
+  "schema": 1,
+  "scope": "known_authored_brev_first",
+  "scoring_image": "acrapertus8e27a79552.azurecr.io/workbench/competition-official-score@sha256:be9e8a389faa9ddc66d74d2356051f77a3b1b8e39f8bfffe66369c7e79aed235",
+  "snapshot_storage": "sealed_memfd_shards",
+  "standalone_focused_source": "d55be40b2ca8061c2d0aeed945bea0967beff0ee06e66d0743250f2a5013374a",
+  "timing": {
+    "elapsed_seconds": 95.140162014,
+    "invoice_wall_seconds": 53.72652346799998,
+    "model_context_open_seconds": 40.70695572499994,
+    "model_reported_load_seconds": 32.65770587600002
+  }
+}

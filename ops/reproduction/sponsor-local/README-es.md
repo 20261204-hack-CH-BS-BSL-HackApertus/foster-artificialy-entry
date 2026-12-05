@@ -59,7 +59,7 @@ Si utiliza otra máquina para esta etapa, cargue previamente la imagen, asigne a
 
 ## Alcance de la verificación
 
-Para repetir la prueba registrada con una factura en su propia T4, siga el [procedimiento con la factura ficticia y la evaluación independiente](native-check/README-es.md).
+La T4 de Azure acertó 14 de los 15 campos de una factura ficticia registrada y tomó la decisión de pago correcta. Consulte el [desglose por campo y el procedimiento para su propia T4](native-check/README-es.md).
 
 La compilación de Azure para CPU `dtn2` superó las 23 pruebas con facturas ficticias en Ubuntu 24.04. La ejecución verificó 47 archivos de código y comprobó los dos puntos de entrada de Python y tres configuraciones de Docker. Las pruebas hicieron ocho conexiones al bucle local, invocaron el renderizador de Poppler cinco veces, invocaron Tesseract 12 veces y abrieron SQLite 54 veces. Una herramienta sustitutiva registró los argumentos de lanzamiento de Docker. Las pruebas utilizaron modelos simulados y no cargaron pesos nativos. [Comprobante agregado de verificación](qa-receipt.json)
 
