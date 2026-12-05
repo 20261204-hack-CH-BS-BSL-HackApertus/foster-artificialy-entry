@@ -1,0 +1,12 @@
+{
+  "files": {
+    "adjudicate.py": "e9ceca05947c734f58961dcafa441ce2233679c949a705864762e617a2197ecd",
+    "combined_run.py": "42bf263e9e9d5c35755f08e6935f23d3895bae8ee691ba66010b6b8ae9a09426",
+    "geometry_roles.py": "a2a68dac86fb4adfee7721473c8c6f202b2fdacb1d846979cbc8997909828bcd",
+    "printed_candidates.py": "4af2d437be17553e8d277d479284498e297bd19ea93e6488016ae8c740be3710",
+    "render_export.py": "674f2e68d58b5eede14946d9d71d394f85a9ea281ff6f3a156afb4a539d1b32f"
+  },
+  "image_digest": "sha256:cff8889fef6986a96ed040b6efafd3baf8fcd5f6d63573221637d98e25c4b85c",
+  "source_sha256": "f8868980172fea3867c943e221a28251f713bca2a648516bcfdd2340e2eac05f",
+  "version": 1
+}

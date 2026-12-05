@@ -1,0 +1,57 @@
+{
+  "base_image_sha256": "sha256:cff8889fef6986a96ed040b6efafd3baf8fcd5f6d63573221637d98e25c4b85c",
+  "earlier_source_restoration": {
+    "build": "dtjf",
+    "context_sha256": "cc10643e4550ba8cfbaad4ad6e98542c41e4a90608badbeb1ad72c7d44ee2709",
+    "five_original_modules_checked": true,
+    "positive_and_negative_source_restoration_cases": 3,
+    "private_verification_sha256": "6611df4874551fd6719dca268b6ae37871e1082fd7ceef7de5f3cad9d8344a46",
+    "source_inventory_sha256": "e0dc6f647a7f1ee4a2447a936be597af5ec9eeba51b73751bdb97c0293f82dc2",
+    "source_restoration_sha256": "1c949b9ad5715820091d2465990ff1b18e6e405694913a67df26df09eebbd80c",
+    "synthetic_ocr_segmentation_modes": [
+      6,
+      11
+    ]
+  },
+  "final_build": {
+    "context_sha256": "d7eeac30a23aa990dd6c13e5bb8418d7f7f51a63025aa01810d692c2d217e642",
+    "cpu": 2,
+    "environment": "Ubuntu 24.04 Linux/amd64",
+    "finished_utc": "2026-12-05T08:29:33.221011+00:00",
+    "id": "dtjw",
+    "image_pushed": false,
+    "started_utc": "2026-12-05T08:27:27.762138+00:00",
+    "status": "Succeeded"
+  },
+  "final_source_sha256": {
+    "reconstruct.py": "64ce8f62325d26f1b479789e50f5ea158a4d3d00276548814eec44a91805f26a",
+    "replay_focused.py": "9e7b5089a9ad1a0245b57dab34a590101eff31fc61562f54b30781c9e0d1464f",
+    "test_physical_csv.py": "5ec64ecc65ded2b05c3efc610ef778d58fd6401084e780c0437de44e2951226a",
+    "test_pipeline.py": "7aba46beec906563ef6ea6f00296c65eadf0e65bcb3c6b9615881cf821c789c9",
+    "test_replay_focused.py": "8b953a0b8fa50fc5150bdf07a0cbefe27a61b39001facc61a1fa7bcc9a090eb2"
+  },
+  "focus_module_set_sha256": "f8868980172fea3867c943e221a28251f713bca2a648516bcfdd2340e2eac05f",
+  "format": "focused-offline-replay-cpu-proof-v2",
+  "native_model_inference_calls": 0,
+  "organizer_documents": 0,
+  "private_final_verification_sha256": "f7cfbcd1cb1c3f8291175f998bf4038c03e34accb7d6e3cc56ad33acbeddb957",
+  "synthetic_tests": {
+    "failed": 0,
+    "observed_cpu_operations": {
+      "loopback_bind": 4,
+      "loopback_connect": 417,
+      "pdfinfo": 1,
+      "pdftoppm": 1,
+      "sqlite_connect": 13,
+      "tesseract": 3
+    },
+    "passed": 16,
+    "physical_csv_tamper_cases_rejected": 3,
+    "simulated_full_manifest": {
+      "model_forwards": 208,
+      "test_exact": 200,
+      "train": 8
+    },
+    "skipped": 0
+  }
+}
