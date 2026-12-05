@@ -1,0 +1,106 @@
+{
+  "format": "foster-printed-layout-broad-provenance-v1",
+  "fields": [
+    "issuer.name",
+    "number",
+    "issued_on",
+    "due_on",
+    "payment.reference",
+    "payment.iban",
+    "subtotal",
+    "total",
+    "currency"
+  ],
+  "source_sha256": {
+    "selection.py": "242e5929a10515c47e091e585403656ef114fa70da55aed9979ff05777f27fec",
+    "model_forward.py": "80558f16553b7bf8230fe9904365917b77269baf234348b2fd3d0b62e922ee2f",
+    "../candidates.py": "ab9e8f76741443943cc0494c38064a9e6cef1734db6acf83ac31c544fede4e21"
+  },
+  "entrypoint_sha256": "0ff7d171e297871e5c4474133f460dcbfdaaf016fa70dc3efda95a68510353b6",
+  "model_snapshot": {
+    "device": "Tesla T4",
+    "dtype": "float32",
+    "manifest_sha256": "267c7c5bc55ea0b30c6f2148bf0a8c172143524ee112d8cec6fa9ebbb59705e4",
+    "model": "swiss-ai/Apertus-v1.5-8B",
+    "quantization": "NF4-double",
+    "revision": "1519de0ae7f3d114879291810a58259966f64c99"
+  },
+  "normal_entrypoint_limits": {
+    "fields": 9,
+    "positive_options_per_field": 6,
+    "negative_options_per_field": 3,
+    "option_orders": 2,
+    "minimum_margin_each_order": 0.35,
+    "maximum_prompt_tokens": 3072,
+    "maximum_native_calls_one_pdf": 18
+  },
+  "recorded_native_run": {
+    "status": "Succeeded",
+    "documents": 8,
+    "suppliers": 8,
+    "cohort": "previously examined organizer training PDFs",
+    "source_release_sha256": "bb6b57b708bbab2b67a5f0e24f5fc531170bf8f6d58bfc8e6a066fa4713d1b85",
+    "image_digest": "sha256:c701685bbad95aeeae57fb7d556dff4129d794e9795150a7c38d7ca72bbe7469",
+    "signed_handoff_sha256": "ccb5c44266e5c88fac8c6b49b20fe34408c0b1e83c084b0fb03b71102f05076b",
+    "frozen_predictions_sha256": "4bb6c69e4d9fd9b10c71021081adbf50c8d1a0d2f25c5fb849c34eb2af594295",
+    "independent_score_sha256": "e1e1ec5b1f676c2f17de21f354e4ba651a55919c08a01f74f0e5c78213efc6c4",
+    "choice_audit_sha256": "ee5f4c169d833e92c8a2566217056097b53fbe8eb72f0fbfad19ebc5d0bc95d7",
+    "forward_calls": 120,
+    "input_tokens": 90848,
+    "worker_seconds": 478.8778,
+    "azure_wall_seconds": 587.0,
+    "decision_source": "original payment decisions held fixed for this extraction comparison",
+    "scores": {
+      "prior": {
+        "weighted_extraction": 0.614423076923077,
+        "balanced_accuracy": 0.5,
+        "product": 0.3072115384615385,
+        "false_hold": 4,
+        "false_pay": 0
+      },
+      "nine_fields": {
+        "weighted_extraction": 0.6625,
+        "balanced_accuracy": 0.5,
+        "product": 0.33125,
+        "false_hold": 4,
+        "false_pay": 0
+      }
+    },
+    "choices": {
+      "document_fields": 72,
+      "printed": 68,
+      "printed_shortlist_gold_with_forward": 55,
+      "action_selected_printed_value": 26,
+      "native_printed_choice_exact": 23,
+      "action_retain_prior": 46
+    },
+    "kaggle_submission_from_this_experiment": false
+  },
+  "synthetic_verification": {
+    "runner": "Azure Container Registry CPU build",
+    "status": "Succeeded",
+    "platform": "linux/amd64",
+    "cpu": 2,
+    "completed_utc": "2026-12-05T07:52:31.526817+00:00",
+    "python": "3.12.3",
+    "poppler": "pdftoppm version 24.02.0",
+    "tesseract": "tesseract 5.3.4",
+    "verified_source_files": 10,
+    "source_map_sha256": "18789ac97ba5dea307958c3717adce887679f1707964ebe87d8b386f1c4e4131",
+    "test_source_sha256": "5692daf2130c8f26b6ce239954eca0015ea0713f25fa77e6daae5d3135e96ffd",
+    "receipt_sha256": "6a2e64402f2f679c4824426a08b7b5ae72fd7e3f03dc07427bb41a712945400e",
+    "native_model_calls": 0,
+    "assertions": {
+      "all_fake_forwards": 8,
+      "azure_cpu_test_only": true,
+      "number_fake_forwards": 2,
+      "number_page_box_verified": true,
+      "ocr_views": 4,
+      "pages": 1,
+      "retained_fields": 8,
+      "selected_fields": 1
+    },
+    "checker_seconds": 2.065,
+    "fixture_seconds": 1.682
+  }
+}
