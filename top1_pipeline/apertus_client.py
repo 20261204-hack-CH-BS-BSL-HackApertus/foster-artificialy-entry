@@ -112,8 +112,6 @@ class LocalApertusEngine:
         self.calibration: dict | None = None
         self._load_calibrated_head()
 
-        brace_ids = self.tokenizer.encode("{", add_special_tokens=False)
-        self.brace_id = brace_ids[0] if len(brace_ids) == 1 else None
         self.pay_first_id = self.tokenizer.encode("pay", add_special_tokens=False)[0]
         self.not_pay_first_id = self.tokenizer.encode("not_pay", add_special_tokens=False)[0]
 
@@ -154,7 +152,6 @@ class LocalApertusEngine:
         cache_dir: Path | None = None,
     ) -> list[tuple[str, int, int]]:
         import torch
-        from transformers import LogitsProcessor
 
         if cache_dir is not None:
             cache_dir.mkdir(parents=True, exist_ok=True)
@@ -180,25 +177,16 @@ class LocalApertusEngine:
 
         if uncached_indices:
             self._activate_adapter(adapter_name)
+            self.tokenizer.padding_side = "left"
             enc = self.tokenizer(
                 uncached_prompts,
+                add_special_tokens=False,
                 return_tensors="pt",
                 padding=True,
                 truncation=True,
                 max_length=self.cfg.max_context_tokens - max_new_tokens,
             ).to(self.device)
             in_len = enc.input_ids.shape[1]
-            brace_id = self.brace_id
-            processors = []
-            if brace_id is not None:
-                class ForceOpeningBrace(LogitsProcessor):
-                    def __call__(self, input_ids, scores):
-                        if input_ids.shape[1] == in_len:
-                            scores.fill_(-float("inf"))
-                            scores[:, brace_id] = 0.0
-                        return scores
-
-                processors.append(ForceOpeningBrace())
 
             with torch.inference_mode():
                 gen = self.model.generate(
@@ -208,7 +196,6 @@ class LocalApertusEngine:
                     max_new_tokens=max_new_tokens,
                     eos_token_id=list(APERTUS_EOS_TOKEN_IDS),
                     pad_token_id=self.tokenizer.pad_token_id,
-                    logits_processor=processors,
                 )
             for b_i, orig_idx in enumerate(uncached_indices):
                 cont = gen[b_i, in_len:].tolist()
