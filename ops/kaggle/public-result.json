@@ -2,10 +2,41 @@
   "competition": "hackapertus-artificialy",
   "team": "Foster",
   "leaderboard": "public",
-  "score": "0.32604",
+  "score": "0.35982",
   "rank": 8,
   "ranked_teams": 8,
   "tied": false,
-  "observed_at": "2026-12-05T06:23:28Z",
-  "source": "https://www.kaggle.com/competitions/hackapertus-artificialy/leaderboard"
+  "observed_at": "2026-12-05T13:19:43Z",
+  "source": "https://www.kaggle.com/competitions/hackapertus-artificialy/leaderboard",
+  "submissions": [
+    {
+      "ref": 59378143,
+      "method": "Apertus v1.5 8B original invoice extraction",
+      "status": "COMPLETE",
+      "public_score": "0.32604",
+      "accepted_at": "2026-12-05T06:22:49.857000Z",
+      "csv_sha256": "f8a492c2f47242de2ac5f0f14aa0c79feed979c27b7de46cd8862e34a6410d17"
+    },
+    {
+      "ref": 59392546,
+      "method": "Apertus v1.5 8B focused printed-field extraction",
+      "status": "COMPLETE",
+      "public_score": "0.35982",
+      "accepted_at": "2026-12-05T13:18:55.073000Z",
+      "csv_sha256": "fe863eaa640a172b0ff47613e50cb3b13b1433ef22e7c95e87258e63492eae2b"
+    }
+  ],
+  "original_public_observation": {
+    "competition": "hackapertus-artificialy",
+    "team": "Foster",
+    "leaderboard": "public",
+    "score": "0.32604",
+    "rank": 8,
+    "ranked_teams": 8,
+    "tied": false,
+    "observed_at": "2026-12-05T06:23:28Z",
+    "source": "https://www.kaggle.com/competitions/hackapertus-artificialy/leaderboard"
+  },
+  "receipt_sha256": "f857addd4309f121df78fbb910e7ec0b40f480f38a0f9e9267a38ab5b3be88ff",
+  "best_public_submission": 59392546
 }
