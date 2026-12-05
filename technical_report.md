@@ -4,6 +4,8 @@
 
 **Team / Equipo** — Foster.
 
+[Watch the 59.72-second demo / Ver la demostración de 59,72 segundos](https://foster-web.yellowstone-914a0bea.swedencentral.azurecontainerapps.io/demo/foster-demo.mp4) · [Technical report PDF / Informe técnico en PDF](Foster_Report.pdf)
+
 ## Objective / Objetivo
 
 Accounts-payable staff need to read the fields printed on each invoice and decide whether to pay it or refer it to a person. The challenge provides 400 labeled training PDFs and 200 test PDFs in German, French, Italian and English. Its reference database represents the fictional Elsinore company. A printed error must be transcribed accurately so the decision can account for it.
@@ -43,3 +45,13 @@ La métrica oficial multiplica la precisión ponderada de extracción por la exa
 On 5 December 2026, Ubuntu 24.04 validation in Azure Container Registry build `dt3x` passed all 37 organizer scorer tests, 21 offline processing tests, seven HTTP service tests and four checkpoint collector tests. The service tests use a test backend. The four collector tests generate their own invoices and answers to check audit behavior. Competition inference and leaderboard evaluation are separate measurements.
 
 El 5 de diciembre de 2026, la compilación `dt3x` en Ubuntu 24.04 superó las 37 pruebas del evaluador oficial, 21 del procesamiento de documentos, siete del servicio HTTP y cuatro del verificador de resultados. Las pruebas HTTP usan un backend de prueba y las del verificador generan sus propios datos. La inferencia del concurso y la clasificación de Kaggle se evalúan por separado.
+
+### Decision adapters / Adaptadores de decisión
+
+Grouping the 400 labeled invoices by supplier yielded 322 training invoices and 78 validation invoices. Reformatting each training example once produced 644 training prompts. On an H200, a 4,097-parameter Foster-One adapter trained on 32 separate team-authored synthetic cases. On 16 synthetic cases from four held-out issuers, its base model got 10 decisions right and the adapter got 11. Gemini 4 Carbon and Gemini Decision 1 each got 16 right in development comparisons restricted to the same synthetic evidence.
+
+Agrupar las 400 facturas por proveedor produjo 322 facturas de entrenamiento y 78 de validación. Al cambiar el formato una vez por factura de entrenamiento se obtuvieron 644 ejemplos. En una H200 se entrenó un adaptador Foster-One de 4097 parámetros con 32 casos sintéticos creados por el equipo. En 16 casos sintéticos de cuatro proveedores reservados, el modelo base acertó 10 decisiones y el adaptador, 11. Gemini 4 Carbon y Gemini Decision 1 acertaron las 16 en comparaciones de desarrollo con las mismas evidencias sintéticas.
+
+A separate adapter trained on a T4 using 64 sponsor examples from 48 issuers. On 32 English-language cases from 14 held-out issuers, the base model correctly approved 16/16 payable cases and held 2/16 required holds, for 18/32 overall. The adapter correctly approved 10/16 and held 7/16, for 17/32 overall. The inputs were labeled fields and registry evidence. A competition score also requires extracting fields from the original PDFs. [Pinned adapter evidence](https://github.com/20261204-hack-CH-BS-BSL-HackApertus/foster-ai-foster-one-model/tree/7bf05fcca3031bf6684d0635713b548b8b02efe3781d91a5a326d114441eee74)
+
+Otro adaptador se entrenó en una T4 con 64 ejemplos del patrocinador de 48 proveedores. En 32 casos en inglés de otros 14 proveedores, el modelo base aprobó correctamente 16 de 16 casos pagaderos y retuvo 2 de 16 casos que debían retenerse, con 18 de 32 aciertos. El adaptador aprobó correctamente 10 de 16 y retuvo 7 de 16, con 17 de 32 aciertos. Los datos de entrada incluían los campos etiquetados y las comprobaciones del registro. La puntuación del concurso también requiere extraer los campos de los PDF originales.
