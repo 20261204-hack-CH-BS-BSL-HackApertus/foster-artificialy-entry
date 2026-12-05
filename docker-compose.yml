@@ -1,0 +1,75 @@
+services:
+  invoice:
+    image: foster-entry:runtime
+    pull_policy: never
+    build:
+      context: .
+      target: runtime
+    network_mode: none
+    command: ["python3", "service/server.py", "--snapshot", "/model", "--port", "${FOSTER_PORT:-8128}"]
+    environment:
+      FOSTER_APERTUS_MODEL: swiss-ai/Apertus-v1.5-8B
+      FOSTER_APERTUS_ENDPOINT: "http://127.0.0.1:${FOSTER_PORT:-8128}/v1/chat/completions"
+    volumes:
+      - type: bind
+        source: "${SNAPSHOT:?Set SNAPSHOT to the verified model directory}"
+        target: /model
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${DATA:?Set DATA to the private challenge directory}/test"
+        target: /data/test
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${DATA:?Set DATA to the private challenge directory}/submission.csv"
+        target: /data/submission.csv
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${DATA:?Set DATA to the private challenge directory}/elsinore.sqlite"
+        target: /data/elsinore.sqlite
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${PRIVATE:?Set PRIVATE to the private output directory}"
+        target: /output
+        bind:
+          create_host_path: false
+    healthcheck:
+      test:
+        - CMD
+        - python3
+        - -c
+        - |
+          import http.client, json, os
+          from urllib.parse import urlsplit
+          url = urlsplit(os.environ["FOSTER_APERTUS_ENDPOINT"])
+          client = http.client.HTTPConnection(url.hostname, url.port, timeout=75)
+          client.request("POST", url.path, body=b"{}", headers={"Content-Type": "application/json"})
+          reply = client.getresponse()
+          assert reply.status == 400 and json.load(reply)["error"]["code"] == "invalid_request"
+      interval: 30s
+      timeout: 80s
+      retries: 5
+      start_period: 6m
+    deploy:
+      resources:
+        limits:
+          cpus: "8"
+          memory: 56G
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"

@@ -40,6 +40,34 @@ Allow the service to finish model loading before invoking the second command. Ch
 
 Espere a que se cargue el modelo. Revise los estados y las huellas en `receipt.json` y `provenance.jsonl`. En una ejecución con 200 facturas aceptadas, `status_counts` contiene `{"accepted":200}`. El ejecutor registra los fallos por fila y puede asignarles una retención. Conserve los resultados y su procedencia en almacenamiento privado.
 
+### Compose and Apple container · Compose y Apple container
+
+For development on a Linux GPU worker, copy `.env.example` to `.env` and replace the three directory paths. The worker needs the `foster-entry:runtime` image built above and one NVIDIA GPU available to Docker. Compose waits for the loaded model and runs the invoice reader inside the isolated container. Use a fresh output directory for each run.
+
+Para el desarrollo en Linux con GPU, copie `.env.example` a `.env` y ajuste las tres rutas. Docker necesita la imagen `foster-entry:runtime` compilada arriba y acceso a una GPU NVIDIA. Compose espera a que el modelo esté listo y ejecuta el lector dentro del contenedor aislado. Use un directorio de salida nuevo para cada lote.
+
+```sh
+docker compose up --no-build --wait
+docker compose exec -T invoice python3 offline/run.py --pdf-dir /data/test \
+  --ledger /data/elsinore.sqlite --template /data/submission.csv --output-dir /output/compose-run
+docker compose down
+```
+
+On Apple silicon, the CPU verification target can run the four collector tests with generated fixtures. Export the image from an ARM64-capable Linux build sandbox. Para ejecutar las cuatro pruebas con datos generados en un Mac con Apple silicon, exporte la imagen desde un entorno Linux con capacidad de compilación para ARM64.
+
+```sh
+docker buildx build --platform linux/arm64 --target verify -t foster-entry:verify \
+  --output type=oci,dest=foster-entry-verify.tar .
+```
+
+Copy the archive to the Mac and set `VERIFY_ARCHIVE` to its path. Copie el archivo al Mac y asigne su ruta a `VERIFY_ARCHIVE`.
+
+```sh
+container system start
+container image load --input "$VERIFY_ARCHIVE"
+container run --rm foster-entry:verify python3 -m unittest discover -s verify -p 'test_*.py'
+```
+
 ## Checkpointed worker · Procesamiento por lotes
 
 The [batch worker](worker/batch.py) uses Azure managed identity for private storage, verifies the snapshot, and records each invoice separately. Its prefix is `foster/competition/<uuid>`. The blob layout under this prefix is `manifest.json`, `inputs/ledger.sqlite`, `inputs/{split}/{id}.pdf`, `rows/{split}/{id}.json`, and `status/{shard}.json`. A version 1 manifest contains `ledger_sha256` and an ordered `documents` list with `id`, `split`, `sha256` and `size` in bytes. The worker reads `FOSTER_BATCH_PREFIX`, `FOSTER_SHARD` (zero based), `FOSTER_SHARDS`, `STORAGE_ACCOUNT`, `BLOB_CONTAINER`, `AZURE_CLIENT_ID` and `MODEL_PREFIX=selfhost/models/swiss-ai/Apertus-v1.5-8B/1519de0ae7f3d114879291810a58259966f64c99`. Set `FOSTER_MANIFEST_SHA256` to the hash of the uploaded manifest.
