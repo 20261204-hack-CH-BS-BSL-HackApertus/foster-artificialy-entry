@@ -16,3 +16,4 @@
 !utils/*.py
 !tests/
 !tests/*.py
+tests/generate_synthetic_invoices.py
