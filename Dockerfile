@@ -21,7 +21,8 @@ USER 65534:65534
 RUN python3 -m pytest -q -p no:cacheprovider tests/scoring_test.py && \
     python3 -m unittest discover -s offline -p 'test_*.py' -v && \
     python3 -m unittest discover -s service -p 'test_*.py' -v && \
-    python3 -m unittest discover -s verify -p 'test_*.py' -v
+    python3 -m unittest discover -s verify -p 'test_*.py' -v && \
+    PYTHONPATH=/opt/foster/offline python3 -m unittest discover -s worker -p 'test_*.py' -v
 
 FROM base AS runtime
 RUN python3 -m pip install --index-url https://download.pytorch.org/whl/cu126 torch==2.8.0 torchvision==0.23.0 && \
