@@ -26,6 +26,8 @@ from ledger import Ledger
 from model import DEFAULT_MANIFEST, MODEL_ID, REVISION, NativeModel
 from pages import MAX_PDF_BYTES
 from run import ID, predict
+from recovery import RecoveringApertus
+from grounded import select_field
 from server import make_server
 
 SHA256 = re.compile(r"[0-9a-f]{64}")
@@ -115,6 +117,7 @@ def process(doc, identity, container, prefix, ledger, client, native, work):
     row = {**identity, "started_utc": now(), "pages": [], "lookup": None, "supplier_uid": None,
            "extraction": None, "disposition": None}
     start = monotonic()
+    client.history.clear()
     before = {k: native.metadata[k] for k in COUNTERS}
     stage = "input_failure"
     try:
@@ -130,6 +133,10 @@ def process(doc, identity, container, prefix, ledger, client, native, work):
                 row.update(extraction=extraction, disposition=disposition)
     except Exception as exc:
         row.update(status=stage, error_class=type(exc).__name__)
+    row["decoder"] = "apertus-grouped-grounded-v2"
+    row["worker_digest"] = os.environ["FOSTER_WORKER_IMAGE_SHA256"]
+    row["shard_attempt"] = int(os.environ.get("FOSTER_ATTEMPT", "0"))
+    row["recovery"] = list(client.history)
     row["generation"] = {k: native.metadata[k] - before[k] for k in COUNTERS}
     if row["status"] == "accepted" and row["generation"]["calls"] < 2:
         row.update(status="incomplete_inference", extraction=None, disposition=None)
@@ -183,7 +190,7 @@ def execute(container, prefix, shard, count):
                 thread = Thread(target=server.serve_forever, daemon=True)
                 thread.start()
                 try:
-                    client = Apertus(ModelConfig("127.0.0.1", server.server_port, MODEL_ID))
+                    client = RecoveringApertus(Apertus(ModelConfig("127.0.0.1", server.server_port, MODEL_ID)), native, field_selector=select_field)
                     report("running")
                     for doc, identity, blob, etag in pending:
                         row = process(doc, identity, container, prefix, ledger, client, native, work)
