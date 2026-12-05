@@ -1,6 +1,6 @@
 # Foster · To Pay, or Not to Pay
 
-Foster reads a PDF invoice and returns the eight printed field groups and a payment disposition for the Artificialy challenge at HackApertus Basel. Foster lee una factura en PDF, extrae los ocho grupos de datos impresos y decide si procede el pago. The [technical report](technical_report.md) describes the model and the use of the reference ledger. El [informe técnico](technical_report.md) describe el modelo y el uso del registro de referencia.
+Foster reads a PDF invoice and returns the eight printed field groups and a payment disposition for the Artificialy challenge at HackApertus Basel. Foster lee una factura en PDF, extrae los ocho grupos de datos impresos y decide si procede el pago. The [technical report](technical_report.md) describes the model, the reference ledger, and the [verified Kaggle wave SHA-256 receipt](ops/kaggle/kaggle-wave-receipt-20261205.json); see also the [Vimeo pitch video](https://vimeo.com/1252913348) and [live interactive deck](https://foster-web.yellowstone-914a0bea.swedencentral.azurecontainerapps.io/deck/202612051000). El [informe técnico](technical_report.md) describe el modelo, el registro de referencia y el [comprobante SHA-256 de envíos a Kaggle](ops/kaggle/kaggle-wave-receipt-20261205.json); consulte también el [vídeo de presentación en Vimeo](https://vimeo.com/1252913348) y la [presentación interactiva](https://foster-web.yellowstone-914a0bea.swedencentral.azurecontainerapps.io/deck/202612051000).
 
 ## Build and verify · Compilar y verificar
 

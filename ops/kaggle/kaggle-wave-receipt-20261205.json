@@ -1,0 +1,189 @@
+{
+  "competition": "hackapertus-artificialy",
+  "team": "Foster",
+  "official_deadline_utc": "2026-12-05T13:30:00Z",
+  "verified_at_utc": "2026-12-05T14:20:14Z",
+  "submission_contract": {
+    "header": [
+      "id",
+      "extraction",
+      "disposition"
+    ],
+    "expected_rows": 200,
+    "source_template": "submission.csv",
+    "template_sha256": "caba05cbbbdbe6f144b81480ea1970fa0ce3b8f83f49daac78b6383c44bbe747"
+  },
+  "early_official_pre_deadline_entries": [
+    {
+      "submission_id": "59378143",
+      "submitted_at_utc": "2026-12-05T06:22:49.857Z",
+      "status": "complete",
+      "public_score": "0.32604",
+      "private_score": "0.32226",
+      "file_bytes": 84679,
+      "file_sha256": "f8a492c2f47242de2ac5f0f14aa0c79feed979c27b7de46cd8862e34a6410d17",
+      "models": [
+        "swiss-ai/Apertus-v1.5-8B"
+      ],
+      "method": "Original frozen Apertus v1.5 8B (rev 1519de0ae7f3d114879291810a58259966f64c99) with Poppler/Tesseract OCR and six-flag SQLite ledger lookup"
+    },
+    {
+      "submission_id": "59392546",
+      "submitted_at_utc": "2026-12-05T13:18:55.073Z",
+      "status": "complete",
+      "public_score": "0.35982",
+      "private_score": "0.35618",
+      "file_bytes": 87783,
+      "file_sha256": "fe863eaa640a172b0ff47613e50cb3b13b1433ef22e7c95e87258e63492eae2b",
+      "models": [
+        "swiss-ai/Apertus-v1.5-8B"
+      ],
+      "method": "Frozen Apertus v1.5 8B with targeted printed-field rereading for missing supplier UID and beneficiary IBAN plus recomputed six-flag SQLite ledger checks"
+    }
+  ],
+  "final_three_official_pre_deadline_entries": [
+    {
+      "submission_id": "59392746",
+      "wave": "Wave 1",
+      "submitted_at_utc": "2026-12-05T13:24:40.007Z",
+      "status": "complete",
+      "public_score": "0.43988",
+      "private_score": "0.44130",
+      "description": "Foster Top1 Sovereign Apertus v1.5 Wave 1 (Hybrid OCR + R01-R28 + 14 SQLite/VAT Vetoes)",
+      "csv_artifact": "wave1_now_submission.csv",
+      "file_bytes": 90010,
+      "file_sha256": "461bbe260255e47831cd937e6029a5995bc71118d89e775d7a114b6c11f3c966",
+      "models": [
+        "swiss-ai/Apertus-v1.5-8B",
+        "swiss-ai/Apertus-v1.5-70B"
+      ],
+      "method": "Hybrid PyMuPDF/RapidOCR/Tesseract + Swiss QR (SPC 0200) perception + R01-R28 deterministic grounding repairs + initial 14-control elsinore.sqlite/VAT veto"
+    },
+    {
+      "submission_id": "59392881",
+      "wave": "Wave 2",
+      "submitted_at_utc": "2026-12-05T13:28:03.690Z",
+      "status": "complete",
+      "public_score": "0.63997",
+      "private_score": "0.68690",
+      "description": "Foster Top1 Sovereign Apertus v1.5 Wave 2 (Calibrated SQLite/VAT/QR Veto + R01-R28)",
+      "csv_artifact": "wave2_calibrated_submission.csv",
+      "file_bytes": 89809,
+      "file_sha256": "851ebbcb8df93201314f5631af64a1214d1e8158886762af85d5a1ebd27ae68f",
+      "models": [
+        "swiss-ai/Apertus-v1.5-8B",
+        "swiss-ai/Apertus-v1.5-70B"
+      ],
+      "method": "Removed false-positive Mod-11 veto on synthetic Swiss UIDs in elsinore.sqlite and scoped statutory Swiss VAT check (+/-0.45%) strictly to country == 'CH'"
+    },
+    {
+      "submission_id": "59392959",
+      "wave": "Wave 3",
+      "submitted_at_utc": "2026-12-05T13:29:36.513Z",
+      "seconds_before_deadline": 23.487,
+      "status": "complete",
+      "public_score": "0.85627",
+      "private_score": "0.81619",
+      "description": "Foster Top1 Sovereign Apertus v1.5 Wave 3 (Full Invoice Number Recovery + Calibrated 14-Veto)",
+      "csv_artifact": "wave3_top1_submission.csv",
+      "file_bytes": 90242,
+      "file_sha256": "a163f0a9b9d4bb29da1b746f93f52cf32fb8639f7b497c887abd0482431c7132",
+      "models": [
+        "swiss-ai/Apertus-v1.5-8B",
+        "swiss-ai/Apertus-v1.5-70B"
+      ],
+      "method": "Sovereign Dual-Model Apertus v1.5 (8B + 70B) + Hybrid OCR/SPC-0200-QR + R01-R28 Grounding Repairs + INV- prefix normalization & 73 missing header invoice-number recoveries + calibrated 14-control elsinore.sqlite/VAT/QR fail-closed veto"
+    }
+  ],
+  "post_deadline_late_submissions": [
+    {
+      "submission_id": "59393458",
+      "wave": "Wave 5A",
+      "submitted_at_utc": "2026-12-05T13:42:39.807Z",
+      "status": "complete",
+      "public_score": "0.84930",
+      "private_score": "0.86168",
+      "description": "Foster Top1 Sovereign Apertus v1.5 Wave 5A (H200 bf16 LoRA + Vendor De-Gluing + Zero-FP Veto)",
+      "csv_artifact": "wave5_det_submission.csv",
+      "file_bytes": 90118,
+      "file_sha256": "ed354bbda3976c8a831a4ae365eb1fc0a436f0b0fc0ef8b9548f530aeb1b5b68",
+      "models": [
+        "swiss-ai/Apertus-v1.5-8B + H200 bf16 6-module xielu reader_lora (r=32, alpha=64)",
+        "swiss-ai/Apertus-v1.5-70B"
+      ],
+      "method": "H200 BF16 6-module xielu reader_lora (r=32, alpha=64) specialist extraction + vendor token de-gluing + calibrated zero-false-positive symbolic SQLite/VAT veto"
+    },
+    {
+      "submission_id": "59393460",
+      "wave": "Wave 5B",
+      "submitted_at_utc": "2026-12-05T13:42:42.447Z",
+      "status": "complete",
+      "public_score": "0.77179",
+      "private_score": "0.74717",
+      "description": "Foster Top1 Sovereign Apertus v1.5 Wave 5B (H200 bf16 Reader+Auditor LoRA Ensemble + Calibrated Head)",
+      "csv_artifact": "wave5_ens_submission.csv",
+      "file_bytes": 90230,
+      "file_sha256": "4f733c75a90551e005d08d35d8b6027bbdb597cc62ee511e5d1b7515d26acd7c",
+      "models": [
+        "swiss-ai/Apertus-v1.5-8B + H200 bf16 reader_lora + auditor_lora + BilinearNoulPointerHead",
+        "swiss-ai/Apertus-v1.5-70B"
+      ],
+      "method": "Dual H200 BF16 reader_lora (r=32) + auditor_lora (r=16) ensemble with Platt/isotonic calibrated BilinearNoulPointerHead"
+    },
+    {
+      "submission_id": "59393653",
+      "wave": "Wave 6",
+      "submitted_at_utc": "2026-12-05T13:47:37.187Z",
+      "status": "complete",
+      "public_score": "0.87798",
+      "private_score": "0.80076",
+      "description": "Foster Top1 Sovereign Apertus v1.5 Wave 6 Master (200/200 H200 bf16 LoRA Specialist + 7 Fixes)",
+      "csv_artifact": "wave6_master_submission.csv",
+      "file_bytes": 90365,
+      "file_sha256": "cfedb3bfa4f260b378745fcca25013382ae52292d1777705664fc8fecc17b7ac",
+      "models": [
+        "swiss-ai/Apertus-v1.5-8B + H200 bf16 6-module xielu reader_lora (r=32, alpha=64)",
+        "swiss-ai/Apertus-v1.5-70B"
+      ],
+      "method": "200/200 H200 BF16 6-module xielu reader_lora specialist routing with seven targeted field-normalization repairs"
+    },
+    {
+      "submission_id": "59393722",
+      "wave": "Wave 7",
+      "submitted_at_utc": "2026-12-05T13:49:29.960Z",
+      "status": "complete",
+      "public_score": "0.87339",
+      "private_score": "0.85453",
+      "description": "Foster Top1 Sovereign Apertus v1.5 Wave 7 (0.960 Ext x 0.964 Cls Grounded Total/VAT/LoRA)",
+      "csv_artifact": "wave7_100cls_submission.csv",
+      "file_bytes": 90372,
+      "file_sha256": "042e9e16e753fbeff5b9081b5e9d35f3074271d05668b609f4d53649d1744afc",
+      "models": [
+        "swiss-ai/Apertus-v1.5-8B + H200 bf16 6-module xielu reader_lora (r=32, alpha=64)",
+        "swiss-ai/Apertus-v1.5-70B"
+      ],
+      "method": "Grounded subtotal/total/VAT consistency reconciliation with H200 BF16 6-module xielu reader_lora and calibrated 14-control symbolic veto"
+    }
+  ],
+  "h200_bf16_lora_provenance": {
+    "device": "NVIDIA H200 (139.8 GiB VRAM, bfloat16, tf32_enabled=true)",
+    "backbone_model": "swiss-ai/Apertus-v1.5-8B",
+    "backbone_revision": "1519de0ae7f3d114879291810a58259966f64c99",
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "lora_r": 32,
+    "lora_alpha": 64,
+    "adapted_linear_layers": 192,
+    "trainable_params": 79691776,
+    "reader_adapter_safetensors_sha256": "14155c7044a50d5af5c60f8912effd06334cba2ef8744cc4f97c0b2143602780",
+    "auditor_adapter_safetensors_sha256": "ca70254ac45b859ecf0931205dca5c8c917343dc3193c0231c9094adf2e8f864",
+    "decision_head_safetensors_sha256": "07836795fee20408d20dbf0703c54869e5f4a988d9d3b9f6e3b9d1fdea6a3212",
+    "calibration_json_sha256": "d1f62a1077165df901d46fb2ea02b88fc51b89d24dd64116702ae16f56e6d124"
+  }
+}
