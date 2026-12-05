@@ -1,0 +1,19 @@
+{
+  "original_submission_sha256": "f8a492c2f47242de2ac5f0f14aa0c79feed979c27b7de46cd8862e34a6410d17",
+  "submitted_test_rows": 200,
+  "selection": "First invoice in organizer order with verified inputs, a uniquely attributed R8 checkpoint and original processing time at most 360 seconds.",
+  "selected_submitted_rows": 1,
+  "fresh_accepted_rows": 1,
+  "gpu_execution_status": "Succeeded",
+  "timing_seconds": {
+    "original_invoice_processing": 119.811,
+    "fresh_invoice_processing": 122.455,
+    "complete_fresh_execution": 343
+  },
+  "exact_matches": {
+    "extracted_values": 1,
+    "extraction_json_utf8": 1,
+    "disposition": 1,
+    "submitted_csv_record_bytes": 1
+  }
+}
