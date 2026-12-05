@@ -97,16 +97,36 @@ PY
 
 ### Check the private result and release the GPU · Verificar el resultado privado y liberar la GPU
 
-The audit reports the observed OCR page count, accepted rows, correct payment decisions, exact extraction matches, and output hashes. The expected dispositions are one `pay` and one `not_pay`. Acceptance records completion of both inference stages. The two comparisons with the private answer file measure correctness on these examples.
+The audit reports the observed OCR page count, accepted rows, correct payment decisions, exact extraction matches, and output hashes. The expected dispositions are one `pay` and one `not_pay`. Acceptance records completion of both inference stages. The whole-object count uses Python's standard JSON comparison. For future runs, `exact_synthetic_field_matches` counts exact matches out of two for each of the 15 extraction fields. Text retains its case and spacing, numbers retain their decimal precision, and two explicit nulls match. A missing field or invalid structure fails the audit. The sponsor's score separately normalizes values, averages the address parts and weights the fields.
 
-La auditoría informa del número de páginas procesadas por OCR, las filas aceptadas, las decisiones y extracciones correctas y las huellas de salida. La respuesta prevista es `pay` para una factura y `not_pay` para la otra. El estado `accepted` indica que la factura completó las dos etapas de inferencia. Las dos comparaciones con las respuestas privadas miden el acierto en estos ejemplos.
+La auditoría informa del número de páginas procesadas por OCR, las filas aceptadas, las decisiones y extracciones correctas y las huellas de salida. La respuesta prevista es `pay` para una factura y `not_pay` para la otra. El estado `accepted` indica que la factura completó las dos etapas de inferencia. El recuento de objetos completos usa la comparación estándar de JSON en Python. En futuras ejecuciones, `exact_synthetic_field_matches` contará los aciertos exactos sobre dos para cada uno de los 15 campos. Se respetan las mayúsculas y los espacios, los números conservan su precisión decimal y dos nulos explícitos coinciden. Si falta un campo o la estructura es inválida, la auditoría falla. La métrica del patrocinador normaliza los valores, promedia los componentes de la dirección y pondera los campos.
 
 ```bash
-sudo python3 - "$WORK/fixtures" "$PRIVATE/compose-run" <<'PY'
+sudo python3 -I -B - "$WORK/fixtures" "$PRIVATE/compose-run" "$ENTRY/offline" <<'PY'
 import csv, hashlib, json, sys
 from collections import Counter
+from decimal import Decimal
 from pathlib import Path
-fixtures, run = map(Path, sys.argv[1:])
+def audit_error(kind, error, traceback):
+    print('Audit failed. Check the private inputs and receipt locally.', file=sys.stderr)
+sys.excepthook = audit_error
+sys.path.insert(0, sys.argv[3])
+from adapter import SHAPE, _load, validate_extraction
+fixtures, run = map(Path, sys.argv[1:3])
+def leaf_values(value, shape, prefix=''):
+    if not isinstance(value, dict) or value.keys() != shape.keys():
+        raise ValueError('Incomplete or unexpected extraction structure.')
+    for name, child in shape.items():
+        path = prefix + name
+        if isinstance(child, dict):
+            yield from leaf_values(value[name], child, path + '.')
+        else:
+            yield path, value[name]
+def extraction_fields(row):
+    raw = row['extraction']
+    validate_extraction(_load(raw))
+    # Compare the original values, retaining the precision of JSON decimals.
+    return dict(leaf_values(json.loads(raw, parse_float=Decimal), SHAPE))
 def rows(path, columns=('id', 'extraction', 'disposition')):
     with path.open(newline='', encoding='utf-8') as stream:
         reader = csv.DictReader(stream)
@@ -127,28 +147,34 @@ audit = [json.loads(s) for s in (run / 'provenance.jsonl').read_text().splitline
 ids = [r['id'] for r in rows(fixtures / 'data/test/ids.csv', ('id',))]
 assert ids == ['doc-c00000000001', 'doc-c00000000002']
 assert Counter(r['disposition'] for r in truth) == {'pay': 1, 'not_pay': 1}
-assert all(p['disposition'] in ('pay', 'not_pay') and isinstance(json.loads(p['extraction']), dict) for p in predictions)
+assert all(p['disposition'] in ('pay', 'not_pay') for p in predictions)
 assert len(ids) == len(set(ids)) == receipt['rows'] == 2
 assert all([r['id'] for r in group] == ids for group in (truth, predictions, audit))
 assert receipt['cohort'] == 'held_out_ids' and receipt['model'] == 'swiss-ai/Apertus-v1.5-8B'
 for row in audit:
     assert row['pdf_sha256'] == manifest['sha256']['data/test/' + row['id'] + '.pdf']
 counts = dict(Counter(r['status'] for r in audit))
-assert counts == receipt['status_counts']
+assert counts == receipt['status_counts'] == {'accepted': 2}
 hashes = {name: sha(run / name) for name in ('predictions.csv', 'provenance.jsonl')}
 assert hashes['predictions.csv'] == receipt['predictions_sha256']
 assert hashes['provenance.jsonl'] == receipt['provenance_sha256']
 accepted = [r for r in audit if r['status'] == 'accepted']
 assert all(r['pages'] == [{'page': 1, 'source': 'ocr'}] and isinstance(r['lookup'], dict) and r['lookup']
            and isinstance(r['supplier_uid'], dict) for r in accepted)
+field_matches = Counter()
+for prediction, answer in zip(predictions, truth):
+    actual, expected = extraction_fields(prediction), extraction_fields(answer)
+    for field in expected:
+        field_matches[field] += actual[field] == expected[field]
+assert len(field_matches) == 15
 print(json.dumps({'rows': len(ids), 'status_counts': counts, 'accepted_ocr_pages': len(accepted),
     'accepted_with_ledger_lookup': len(accepted), 'predictions_sha256': hashes['predictions.csv'],
     'provenance_sha256': hashes['provenance.jsonl'], 'fixture_manifest_sha256': sha(fixtures/'fixture-manifest.json'),
     'ledger_sha256': receipt['ledger_sha256'], 'ids_sha256': receipt['manifest_sha256'],
     'correct_synthetic_dispositions': sum(p['disposition'] == t['disposition'] for p,t in zip(predictions, truth)),
     'exact_synthetic_extractions': sum(json.loads(p['extraction']) == json.loads(t['extraction'])
-                                       for p,t in zip(predictions, truth))}, sort_keys=True))
-assert counts == {'accepted': 2}
+                                       for p,t in zip(predictions, truth)),
+    'exact_synthetic_field_matches': field_matches}, sort_keys=True))
 PY
 "${compose[@]}" down --timeout 10
 trap - EXIT
@@ -156,7 +182,6 @@ label="label=com.docker.compose.project=$PROJECT"
 test -z "$(docker ps -aq --filter "$label")"
 test -z "$(docker network ls -q --filter "$label")"
 test -z "$(docker volume ls -q --filter "$label")"
-printf 'Private results / Resultados privados: %s\n' "$WORK"
 ```
 
 Leave the source directory with `cd "$REPO"`. Keep `$WORK` in private storage for review. If retention is unnecessary, remove only the directory created above using `sudo rm -r -- "$WORK"` in the same shell. Release the dedicated cloud GPU through its provider after checking the aggregate result.
