@@ -99,7 +99,7 @@ def upstream_receipt(raw):
     return receipt
 
 
-def verified_row(line, record_line, pdf_dir, ledger, inputs):
+def verified_row(line, record_line, pdf_dir, ledger, inputs, prepare=None):
     record = json.loads(record_line)
     require(canonical(record) == record_line and type(record) is dict and
             record.keys() == {"id", "pdf_sha256", "disposition", "extraction_sha256", "ledger_sha256"},
@@ -108,9 +108,11 @@ def verified_row(line, record_line, pdf_dir, ledger, inputs):
     require(re.fullmatch(r"doc-[0-9a-f]{12}", invoice_id) and record["id"] == invoice_id and
             disposition == record["disposition"] and disposition in ("pay", "not_pay"), "Invoice identity differs.")
     extraction = json.loads(encoded)
-    inputs.validate_extraction(extraction)
+    if inputs is not None:
+        inputs.validate_extraction(extraction)
     flags = ledger.flags(extraction)
-    inputs.validate_ledger(flags)
+    if inputs is not None:
+        inputs.validate_ledger(flags)
     pdf = read_file(pdf_dir / (invoice_id + ".pdf"), 32 << 20)
     require(canonical(extraction) == encoded.encode("utf-8") and digest(pdf) == record["pdf_sha256"]
             and digest(canonical(flags)) == record["ledger_sha256"]
@@ -119,10 +121,13 @@ def verified_row(line, record_line, pdf_dir, ledger, inputs):
     require(comma and tail == disposition.encode("ascii"), "Expected a plain final disposition cell.")
     native_row = {"id": invoice_id, "extraction": extraction, "ledger": flags, "pdf_sha256": record["pdf_sha256"],
                   "extraction_sha256": record["extraction_sha256"], "flags_sha256": record["ledger_sha256"]}
+    if prepare is not None:
+        native_row["prompt"] = prepare(encoded, flags)
     return prefix + comma, native_row
 
 
-def verified_rows(focused_dir, pdf_dir, ledger_path, inputs, ledger_class, expected_receipt=None):
+def verified_rows(focused_dir, pdf_dir, ledger_path, inputs, ledger_class, expected_receipt=None, *, prepare=None):
+    require(inputs is not None or prepare is not None, "A decision input validator is required.")
     raw = read_file(focused_dir / "receipt.json", 1 << 20)
     receipt_sha = digest(raw)
     require(expected_receipt is None or receipt_sha == expected_receipt, "Expected focused receipt digest differs.")
@@ -140,7 +145,7 @@ def verified_rows(focused_dir, pdf_dir, ledger_path, inputs, ledger_class, expec
         capture = Path(work) / "ledger.sqlite"
         capture.write_bytes(ledger_bytes)
         ledger = ledger_class(capture)
-        rows = [verified_row(line, record, pdf_dir, ledger, inputs)
+        rows = [verified_row(line, record, pdf_dir, ledger, inputs, prepare)
                 for line, record in zip(csv_lines[1:-1], record_lines[:-1], strict=True)]
     require(len({row["id"] for _, row in rows}) == len(rows), "Duplicate input invoice.")
     return HEADER, rows, receipt_sha

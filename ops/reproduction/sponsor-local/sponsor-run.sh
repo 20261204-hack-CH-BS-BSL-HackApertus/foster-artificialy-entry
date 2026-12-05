@@ -2,8 +2,8 @@
 # Run on the sponsor's Linux/amd64 machine. Build the entry image and stage weights before disconnecting.
 set -euo pipefail
 
-mode=${1:?Use focused8 or raw70}
-case "$mode" in focused8|raw70) ;; *) exit 2 ;; esac
+mode=${1:?Use focused8, foster-one or raw70}
+case "$mode" in focused8|foster-one|raw70) ;; *) exit 2 ;; esac
 : "${FOSTER_IMAGE:?Set the locally built entry runtime image}"
 : "${SPONSOR_DATA:?Set the absolute private input directory}"
 : "${SPONSOR_OUTPUT:?Set the absolute private output directory}"
@@ -45,6 +45,21 @@ if [[ $mode == focused8 ]]; then
     --mount "type=bind,src=$output/focused,dst=/out" --entrypoint python3 "$image" -I -B \
     /audit/reproduction/sponsor-local/sponsor_batch.py --pdf-dir /inputs/pdfs --ledger /inputs/ledger.sqlite \
     "$option" /inputs/manifest.csv --snapshot /model --output-dir /out/result
+elif [[ $mode == foster-one ]]; then
+  : "${SPONSOR_HEAD_SOURCE:?Set the directory containing the pinned candidate.py and native.py}"
+  : "${SPONSOR_HEAD_BUNDLE:?Set the directory containing the pinned Foster-One Hub release}"
+  : "${SPONSOR_FOCUSED_RECEIPT_SHA:?Set the SHA-256 from the trusted focused run}"
+  source_dir=$(realpath -e -- "$SPONSOR_HEAD_SOURCE")
+  bundle=$(realpath -e -- "$SPONSOR_HEAD_BUNDLE")
+  mkdir -m 700 -p -- "$output/foster-one"
+  docker "${args[@]}" --gpus device=0 --cpus=8 --memory=56g \
+    --mount "type=bind,src=$source_dir,dst=/head/source,readonly" \
+    --mount "type=bind,src=$bundle,dst=/head/bundle,readonly" \
+    --mount "type=bind,src=$output/focused/result,dst=/inputs/focused,readonly" \
+    --mount "type=bind,src=$output/foster-one,dst=/out" --entrypoint python3 "$image" -I -B \
+    /audit/reproduction/sponsor-local/foster_one.py --focused-dir /inputs/focused --pdf-dir /inputs/pdfs \
+    --ledger /inputs/ledger.sqlite --snapshot /model --source /head/source --bundle /head/bundle \
+    --focused-receipt-sha256 "$SPONSOR_FOCUSED_RECEIPT_SHA" --output-dir /out/result
 else
   : "${SPONSOR_70B_SOURCE:?Set the absolute directory containing the five pinned 70B source files}"
   source_dir=$(realpath -e -- "$SPONSOR_70B_SOURCE")
