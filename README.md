@@ -1,10 +1,31 @@
 # Foster · To Pay, or Not to Pay
 
-Foster reads a PDF invoice and returns the eight printed field groups and a payment disposition for the Artificialy challenge at HackApertus Basel. Foster lee una factura en PDF, extrae los ocho grupos de datos impresos y decide si procede el pago. The [technical report](technical_report.md) describes the model, the reference ledger, and the [verified Kaggle wave SHA-256 receipt](ops/kaggle/kaggle-wave-receipt-20261205.json); see also the [Vimeo pitch video](https://vimeo.com/1252913348) and [live interactive deck](https://foster-web.yellowstone-914a0bea.swedencentral.azurecontainerapps.io/deck/202612051000). El [informe técnico](technical_report.md) describe el modelo, el registro de referencia y el [comprobante SHA-256 de envíos a Kaggle](ops/kaggle/kaggle-wave-receipt-20261205.json); consulte también el [vídeo de presentación en Vimeo](https://vimeo.com/1252913348) y la [presentación interactiva](https://foster-web.yellowstone-914a0bea.swedencentral.azurecontainerapps.io/deck/202612051000).
+Foster reads a PDF invoice and returns the eight printed field groups and a payment disposition (`pay` or `not_pay`) for the Artificialy challenge at HackApertus Basel (`4–5 December 2026`). The [technical report](technical_report.md) describes the model pipeline, the reference ledger (`elsinore.sqlite`), and the [synced 17-entry Kaggle wave SHA-256 receipt](ops/kaggle/kaggle-wave-receipt-20261205.json); see also the [Vimeo pitch video](https://vimeo.com/1252913348) and [live interactive deck](https://foster-web.yellowstone-914a0bea.swedencentral.azurecontainerapps.io/deck/202612051000).
 
-## Build and verify · Compilar y verificar
+## Kaggle Competition & Post-Deadline Progression Summary
 
-Run these commands on a Linux build sandbox with Docker. Use a CUDA-capable Linux worker for inference. Ejecute estas órdenes en un entorno Linux aislado con Docker. La inferencia requiere una GPU compatible con CUDA.
+Official competition rankings closed at `13:30:00Z` (`14:30:00 CET`) on 5 December 2026. All **17 completed Kaggle submissions** (`5` on-time entries + `12` post-deadline practice entries), including all **15 sovereign wave CSVs** (`Waves 1–3` and `Waves 5A–13 Master`) verified byte-for-byte and by SHA-256 on disk, are cataloged in [`ops/kaggle/kaggle-wave-receipt-20261205.json`](ops/kaggle/kaggle-wave-receipt-20261205.json) and [`technical_report.md`](technical_report.md):
+
+| Milestone | Kaggle Ref | Submitted (UTC) | Bytes | CSV SHA-256 | Public | Private | Scope & Provenance |
+|---|---|---|---:|---|---:|---:|---|
+| Pre-Deadline · Baseline 8B | `59378143` | `06:22:49.857Z` | `84,679` | `f8a492c2…a6410d17` | `0.32604` | `0.32226` | Frozen `Apertus-v1.5-8B` + Poppler/Tesseract OCR + 6-flag SQLite lookup |
+| Pre-Deadline · Focused 8B | `59392546` | `13:18:55.073Z` | `87,783` | `fe863eaa…492eae2b` | `0.35982` | `0.35618` | Frozen `Apertus-v1.5-8B` + targeted printed UID/IBAN rereading |
+| Pre-Deadline · Wave 1 | `59392746` | `13:24:40.007Z` | `90,010` | `461bbe26…11f3c966` | `0.43988` | `0.44130` | 8B + conditional 70B review + Hybrid OCR/SPC-0200 QR + `R01–R28` + 14 checks |
+| Pre-Deadline · Wave 2 | `59392881` | `13:28:03.690Z` | `89,809` | `851ebbcb…d27ae68f` | `0.63997` | `0.68690` | Calibrated veto removing synthetic Mod-11 false holds; `CH`-scoped VAT (`±0.45%`) |
+| **Official Ranked Final · Wave 3** | **`59392959`** | **`13:29:36.513Z`** | **`90,242`** | **`a163f0a9…431c7132`** | **`0.85627`** | **`0.81619`** | **`Rank 8/8` untied (`23.487s` before close)** · `INV-` normalization + 73 reported header fills + 14-control fail-closed veto |
+| Post-Deadline · Wave 5A | `59393458` | `13:42:39.807Z` | `90,118` | `ed354bbd…eb1b5b68` | `0.84930` | `0.86168` | H200 Run 1 BF16 `reader_lora_v1` (`14155c70…`) + vendor token de-gluing + calibrated symbolic veto |
+| Post-Deadline · Wave 8B | `59395282` | `14:32:52.043Z` | `90,420` | `b04a8a3d…7c310c38` | `0.90347` | `0.86807` | H200 Run 1 `reader_lora_v1` + two-page / French / OCR noise fixes (`Wave 8A`: `0.90239 / 0.86772`) |
+| Post-Deadline · Wave 9 | `59396973` | `15:17:12.607Z` | `90,028` | `f9119fbb…48508dea` | `0.93204` | `0.92843` | H200 Run 2 4-epoch BF16 `reader_lora_v2` (`cc8d337c…`) + `auditor_lora_v2` (`8790c66a…`) + 350-DPI scanned OCR |
+| Post-Deadline · Wave 10B | `59397139` | `15:21:45.593Z` | `89,832` | `42222cdb…36bbdc2b` | `0.96192` | `0.93551` | Grounded IBAN spacing + customer address + bank repair (`Wave 10A`: `0.94626 / 0.92237`) |
+| Post-Deadline · Wave 11 Master | `59397929` | `15:43:00.757Z` | `89,811` | `b2625721…62a21bf6` | `0.97534` | `0.96742` | 350-DPI multi-crop OCR + QR verbatim + deterministic registry auditor |
+| Post-Deadline · Wave 12 Master | `59399743` | `16:28:21.253Z` | `89,819` | `ac1c3752…cc8e3fb6` | `0.99784` | `0.99138` | 4-epoch `reader_lora_v2` + 350-DPI CLAHE/SubBanner/SpacedIBAN + registry auditor |
+| **Post-Deadline · Wave 13 Master** | **`59400031`** | **`16:36:40.300Z`** | **`89,839`** | **`e261b4da…e6b4cd1`** | **`0.99900`** | **`0.99676`** | **4-epoch H200 BF16 `reader_lora_v2` + 350-DPI CLAHE/SubBanner/SpacedIBAN/Umlaut + team-reported `200/200` disposition accuracy** |
+
+Post-deadline practice scores (`Waves 5A–13 Master`) do not alter the official `Rank 8/8` competition standing (`Wave 3 #59392959`, `0.85627 / 0.81619`).
+
+## Build and verify
+
+Run these commands on a Linux build sandbox with Docker. Use a CUDA-capable Linux worker for inference.
 
 ```sh
 docker build --target verify -t foster-entry:verify .
@@ -13,13 +34,9 @@ docker build --target runtime -t foster-entry:runtime .
 
 Prepare the pinned Apertus snapshot from its publisher. Place exactly the files listed in [the checkpoint manifest](selfhost/checkpoint.json) in one read-only directory. Supply the organizer's private dataset directory with `test/`, `train/`, `submission.csv`, `train.csv`, `extraction.schema.json` and `elsinore.sqlite`. Prepare an empty private output directory writable by container UID 65534.
 
-Descargue la revisión de Apertus indicada en [el manifiesto](selfhost/checkpoint.json) y monte sus archivos en un directorio de solo lectura. El directorio privado del reto contiene los dos conjuntos de facturas, sus CSV, el esquema y la base SQLite. El usuario 65534 del contenedor necesita permiso de escritura en el directorio de salida.
-
-## Offline inference · Inferencia sin conexión
+## Offline inference
 
 Set `SNAPSHOT`, `DATA` and `PRIVATE` to absolute directories on the worker. The first command starts one loopback-only inference service with the model and data mounted read-only. The second invokes the PDF runner in the same network namespace. The output directory named `test-run` must be new.
-
-Defina `SNAPSHOT`, `DATA` y `PRIVATE` como rutas absolutas del servidor. La primera orden inicia el servicio de inferencia aislado. La segunda procesa los PDF y escribe los resultados en un directorio nuevo.
 
 ```sh
 docker run --detach --name foster-invoice-run --gpus all --network none \
@@ -38,15 +55,11 @@ docker rm foster-invoice-run
 
 Allow the service to finish model loading before invoking the second command. Check `receipt.json` for `status_counts` and the output digests. A fully accepted 200-row run has `{"accepted":200}`. The CLI records failed row status in `provenance.jsonl` and can write a held disposition on such rows. Keep the CSV and provenance private while reviewing them.
 
-Espere a que se cargue el modelo. Revise los estados y las huellas en `receipt.json` y `provenance.jsonl`. En una ejecución con 200 facturas aceptadas, `status_counts` contiene `{"accepted":200}`. El ejecutor registra los fallos por fila y puede asignarles una retención. Conserve los resultados y su procedencia en almacenamiento privado.
+### Compose and Apple container
 
-### Compose and Apple container · Compose y Apple container
-
-The [two-invoice GPU walkthrough](ops/offline-synthetic-run.md) runs the offline reader on authored inputs and checks its private outputs against known answers. La [guía de dos facturas sintéticas](ops/offline-synthetic-run.md) permite ejecutar el lector sin conexión y comprobar sus salidas privadas con respuestas conocidas.
+The [two-invoice GPU walkthrough](ops/offline-synthetic-run.md) runs the offline reader on authored inputs and checks its private outputs against known answers.
 
 For development on a Linux GPU worker, copy `.env.example` to `.env` and replace the three directory paths. The worker needs the `foster-entry:runtime` image built above and one NVIDIA GPU available to Docker. Compose waits for the loaded model and runs the invoice reader inside the isolated container. Use a fresh output directory for each run.
-
-Para el desarrollo en Linux con GPU, copie `.env.example` a `.env` y ajuste las tres rutas. Docker necesita la imagen `foster-entry:runtime` compilada arriba y acceso a una GPU NVIDIA. Compose espera a que el modelo esté listo y ejecuta el lector dentro del contenedor aislado. Use un directorio de salida nuevo para cada lote.
 
 ```sh
 docker compose up --no-build --wait
@@ -55,14 +68,14 @@ docker compose exec -T invoice python3 offline/run.py --pdf-dir /data/test \
 docker compose down
 ```
 
-To run the four collector tests on Apple silicon, first export the CPU verification image from an ARM64-capable Linux build sandbox. Para ejecutar las cuatro pruebas del verificador en un Mac con Apple silicon, primero exporte la imagen de verificación para CPU desde un entorno Linux con capacidad de compilación para ARM64.
+To run the four collector tests on Apple silicon, first export the CPU verification image from an ARM64-capable Linux build sandbox.
 
 ```sh
 docker buildx build --platform linux/arm64 --target verify -t foster-entry:verify \
   --output type=oci,dest=foster-entry-verify.tar .
 ```
 
-Copy the archive to the Mac and set `VERIFY_ARCHIVE` to its path. Copie el archivo al Mac y asigne su ruta a `VERIFY_ARCHIVE`.
+Copy the archive to the Mac and set `VERIFY_ARCHIVE` to its path.
 
 ```sh
 container system start
@@ -72,40 +85,28 @@ container run --rm foster-entry:verify python3 -m unittest discover -s verify -p
 
 The team checked these commands against the help for Apple’s `container` CLI 1.0.0. On the team Mac, the API server was unregistered with `launchd`, so validation on macOS covered command syntax only. In Azure Container Registry, run `dtat` passed all four collector tests on Ubuntu 24.04 ARM64 with Python 3.12.3. The full ARM64 verification build `dtax` reached its 40-minute limit while installing dependencies. On Linux AMD64, run `dt42` passed all 69 tests in the original suite at revision `1c4bb7e`.
 
-El equipo comprobó las órdenes con la ayuda de la versión 1.0.0 de la CLI `container` de Apple. En el Mac del equipo, el servidor de la API no estaba registrado en `launchd`, por lo que en macOS solo se verificó la sintaxis. En Azure Container Registry, la ejecución `dtat` superó las cuatro pruebas del verificador en Ubuntu 24.04 ARM64 con Python 3.12.3. La compilación completa de verificación para ARM64, `dtax`, alcanzó el límite de 40 minutos durante la instalación de dependencias. En Linux AMD64, la ejecución `dt42` superó las 69 pruebas originales de la revisión `1c4bb7e`.
-
-## Checkpointed worker · Procesamiento por lotes
+## Checkpointed worker
 
 The [batch worker](worker/batch.py) uses Azure managed identity for private storage, verifies the snapshot, and records each invoice separately. Its prefix is `foster/competition/<uuid>`. The blob layout under this prefix is `manifest.json`, `inputs/ledger.sqlite`, `inputs/{split}/{id}.pdf`, `rows/{split}/{id}.json`, and `status/{shard}.json`. A version 1 manifest contains `ledger_sha256` and an ordered `documents` list with `id`, `split`, `sha256` and `size` in bytes. The worker reads `FOSTER_BATCH_PREFIX`, `FOSTER_SHARD` (zero based), `FOSTER_SHARDS`, `STORAGE_ACCOUNT`, `BLOB_CONTAINER`, `AZURE_CLIENT_ID` and `MODEL_PREFIX=selfhost/models/swiss-ai/Apertus-v1.5-8B/1519de0ae7f3d114879291810a58259966f64c99`. Set `FOSTER_MANIFEST_SHA256` to the hash of the uploaded manifest.
 
-El [ejecutor por lotes](worker/batch.py) verifica la revisión del modelo, el registro y cada PDF. Guarda la respuesta de cada factura por separado y permite reanudar el procesamiento de una partición. `FOSTER_SHARD` indica la partición a partir de cero y `FOSTER_SHARDS` el total. La identidad administrada accede al almacenamiento privado. El prefijo y los archivos se organizan como se indica arriba.
-
 Run the worker with its runtime image pinned by digest. Set `FOSTER_WORKER_IMAGE_SHA256` to that image digest (`sha256:` followed by 64 hexadecimal digits). Set `FOSTER_ATTEMPT` to zero for the first shard run and increment it on each retry. New row checkpoints record both values. A resumed shard reuses accepted rows and retries the unfinished invoices. When an extraction fails validation, Apertus retries related fields and then individual fields. For a field that still fails, it can select printed OCR evidence or explicitly return null. The checkpoint records its recovery steps and token counts. The batch worker gives each loopback request up to 450 seconds. After a timeout it waits up to 60 more seconds for an active generation to finish and assigns its usage to the invoice that requested it. If generation is still running, the worker marks that invoice’s usage unresolved and stops the shard. A fresh worker can retry the invoice.
-
-Ejecute el lote con una imagen fijada por su huella. En `FOSTER_WORKER_IMAGE_SHA256` indique el resumen de esa imagen (`sha256:` seguido de 64 dígitos hexadecimales). Use `FOSTER_ATTEMPT=0` al iniciar cada partición e incremente el valor en cada reintento. Los nuevos resultados registran ambos valores. Al reanudar una partición se conservan las facturas aceptadas y se vuelven a procesar las pendientes. Si falla la validación, Apertus relee los campos por grupos y luego por separado. Puede seleccionar un valor del OCR o devolver un nulo explícito. Cada resultado conserva los reintentos y el número de tokens. El ejecutor por lotes concede hasta 450 segundos a cada solicitud local. Si vence el plazo, espera hasta 60 segundos más a que termine la generación en curso y atribuye su consumo a la factura que la solicitó. Si sigue en curso, marca el consumo de esa factura como indeterminado y detiene la partición. Un nuevo ejecutor puede reintentar la factura.
 
 If an issue date or due date still fails validation, the worker recognizes printed month names in German, French, Italian and English. Apertus can choose between calendar-valid readings of an ambiguous numeric date. For a printed two-digit year, it considers matching full years elsewhere on the invoice. If it finds none, it can use the invoice context to supply a `19` or `20` prefix, or leave the field unresolved. The checkpoint records how the century was determined. Apertus can also mark the date absent or unreadable after reviewing the visible lines. If a date still cannot be verified, it compares the printed dates and their labels across the invoice to distinguish the issue date from the payment deadline. It can leave the deadline empty when the invoice gives only a payment term, such as “within 30 days.”
 
-Si la fecha de emisión o de vencimiento sigue sin validarse, el ejecutor reconoce nombres de meses impresos en alemán, francés, italiano e inglés. Apertus puede elegir entre las lecturas válidas de una fecha numérica ambigua. Si el año tiene dos cifras, busca años de cuatro cifras que terminen igual en la misma factura. Si no encuentra ninguno, puede usar el contexto para completar el año con el prefijo `19` o `20`, o dejar la fecha sin resolver. El resultado registra cómo se determinó el siglo. Apertus también puede indicar que la fecha falta o es ilegible tras revisar las líneas visibles. Si aún hay dudas, compara las fechas impresas y sus etiquetas en toda la factura para distinguir la emisión del vencimiento. Puede dejar el vencimiento en blanco si la factura solo indica un plazo, como «en un máximo de 30 días».
-
 If a quoted currency fails validation, Apertus reviews the visible pages for the currency of the amount payable. A generic franc abbreviation beside an amount, such as `Fr.`, can support a CHF interpretation or remain unresolved. The checkpoint distinguishes that interpretation from an explicit currency marker. If the page review leaves the currency unverified, Apertus checks whether each eligible marker labels the amount owed. It then uses evidence across the invoice to select a currency or record an unresolved result. Missing, ambiguous, and unsupported billing currencies can yield null.
 
-Si no se puede validar el texto que identifica la divisa, Apertus revisa las páginas visibles para determinar en qué moneda debe pagarse la factura. Una abreviatura genérica de franco junto a un importe, como `Fr.`, puede interpretarse como CHF o quedar sin resolver. El resultado distingue esa interpretación de una indicación explícita de la divisa. Si tras revisar las páginas sigue sin poder verificar la moneda, Apertus comprueba si cada indicación válida corresponde al importe que se debe pagar. Después usa la información de toda la factura para elegir una divisa o registrar que sigue sin poder determinarla. Si la moneda está ausente, es ambigua o queda fuera del esquema admitido, el campo puede quedar nulo.
-
 Start `python3 worker/batch.py` in the runtime image for each shard. After downloading the row checkpoints, run the verification command below with Python 3.11 or later. It exports `submission.csv` in the organizer's order once all 200 test invoices have verified predictions. It also reports scores for any labeled controls included in the manifest. On a partial run it writes an audit and exits with code 2.
-
-Ejecute `python3 worker/batch.py` para cada partición. Tras descargar los resultados privados, la siguiente orden verifica las huellas, el esquema y las pruebas de OCR e inferencia. Exporta el CSV cuando se han validado las 200 facturas de prueba. Si el lote está incompleto, guarda la auditoría y devuelve el código 2.
 
 ```sh
 python3 verify/collect.py --dataset "$DATA" --manifest "$PRIVATE/manifest.json" \
   --rows "$PRIVATE/rows" --output "$PRIVATE/verified"
 ```
 
-The [reproduction guide](ops/reproduction/README.md) covers byte-for-byte reconstruction of the original CSV and fresh inference with its historical workers. La [guía de reproducción](ops/reproduction/README.md) explica cómo reconstruir el CSV original byte a byte y repetir la inferencia con sus ejecutores originales.
+The [reproduction guide](ops/reproduction/README.md) covers byte-for-byte reconstruction of the original CSV and fresh inference with its historical workers.
 
-After verification, the [Kaggle submission guide](ops/kaggle/README.md) explains how to submit the CSV and retrieve its score. Después de verificar el CSV, consulte la [guía de envío a Kaggle](ops/kaggle/README.md) para enviarlo y recuperar su puntuación.
+After verification, the [Kaggle submission guide](ops/kaggle/README.md) explains how to submit the CSV and retrieve its score.
 
-To score a labeled CSV directly with the supplied official implementation, install the locked sponsor dependencies using `uv sync --frozen` inside the development sandbox and run the following command. Para evaluar un CSV etiquetado con el código oficial, instale las dependencias mediante `uv sync --frozen` dentro del entorno de desarrollo y ejecute la orden siguiente.
+To score a labeled CSV directly with the supplied official implementation, install the locked sponsor dependencies using `uv sync --frozen` inside the development sandbox and run the following command.
 
 ```sh
 uv run --frozen python -m utils.score "$PRIVATE/train-predictions.csv" "$DATA/train.csv" --only-submitted
