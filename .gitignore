@@ -1,11 +1,18 @@
 # Local credentials and private runtime files
 .env*
+.env
+.env.local
+.env.*.local
+.env.development
+.env.production
+.env.staging
 *.key
 *.pem
 *.p12
 *.pfx
 *.jks
 *.keystore
+credentials.json
 credentials*.json
 service-account*.json
 gha-creds-*.json
@@ -50,3 +57,14 @@ doc-*.pdf
 /status/
 /manifest.json
 /verified/
+
+# Source maps and Terraform hygiene
+*.map
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+!.tfvars.example
+!*.tfvars.example
