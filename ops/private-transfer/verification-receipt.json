@@ -7,15 +7,22 @@
     "streams_suppressed": 2
   },
   "source": {
+    "context_builder_sha256": "fa6dc391128d84ef1c11782be9656dd3ebb9f8e82b6ce73b6eaa4f81f7b89aa7",
+    "test_context_builder_sha256": "56c63898710074bbb6beaff90c72de0019878f17903256d8412f7e9ec050e534",
     "safe_process_sha256": "1b454503599f561f38221fb01c40ff5e81a065ea09e357d8e43dfcb5b686ed69",
     "test_safe_process_sha256": "425033b91ce281433774487dfd879471aeee046320af2a203af05eb1d19a6d34",
-    "readme_en_sha256": "ab5c21deb6c24d7a6dacb12050c141df63d6307dd5c9b5f663045e43a3901ee5",
-    "readme_es_sha256": "e5871938427d2d7cdf10c1143dccc7ce862275abf72df67e868565fd894be645"
+    "readme_en_sha256": "6bcc089499d7b58bf4edcdb149dd875e4a90283c81d356d5c4dc3fa630b6004a",
+    "readme_es_sha256": "1f221d311da1af306e604034c6c2e5ad75b05d84858040f2c37720c50b75ffe0"
   },
   "verification": {
-    "azure_acr_run": "dtjx",
-    "image_sha256": "dcbb58bcba8ad21f2aef5c84f38a0b609ef37dcb4b5ce1ab0106584e5968a6d8",
-    "fictional_tests_passed": 4,
+    "azure_acr_run": "dtkq",
+    "context_manifest_sha256": "376d72b743e4effa21964e00286bf6fa89bc5d023122704fe9c5bc6f6b0a92c2",
+    "image_sha256": "4ffc536091d3001381d19c6681a23b4b3b36108fd3117a4169bb71bb4a0c2be2",
+    "fictional_tests_passed": 8,
+    "positive_context_allowlist": true,
+    "private_extension_rejection": true,
+    "private_header_rejection": true,
+    "symlink_rejection": true,
     "success_stream_suppression": true,
     "failed_exit_stream_suppression": true,
     "timeout_stream_suppression": true
