@@ -1,5 +1,7 @@
 # Reproduce the original submission · Reproducir el envío original
 
+For new sponsor-owned PDFs and a local ledger, use the offline hardware instructions. [English](sponsor-local/README-en.md) · [Español](sponsor-local/README-es.md)
+
 The original submission contains 200 test invoices. Eight labeled training controls have their own archived checkpoints. The test CSV is **84,679 bytes** and its SHA-256 is `f8a492c2f47242de2ac5f0f14aa0c79feed979c27b7de46cd8862e34a6410d17`.
 
 El envío original contiene 200 facturas de prueba. Ocho controles de entrenamiento tienen sus propios resultados archivados. El CSV de prueba ocupa **84 679 bytes** y su SHA-256 es el indicado arriba.
