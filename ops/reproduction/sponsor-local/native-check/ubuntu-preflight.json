@@ -1,0 +1,206 @@
+{
+  "schema_version": 1,
+  "scope": "fictional_invoice_cpu_preflight",
+  "description": {
+    "en": "An Azure CPU build reproduced one previously rehearsed fictional invoice, tested its verifier and published the runtime image. The numbers from the scoring controls describe deliberately constructed predictions.",
+    "es": "Una compilación en CPU de Azure reprodujo una factura ficticia ensayada previamente, probó su verificador y publicó la imagen de ejecución. Las cifras de los controles de puntuación corresponden a predicciones construidas para la prueba."
+  },
+  "provider": {
+    "service": "Azure Container Registry Tasks",
+    "run_id": "dtpc",
+    "status": "Succeeded",
+    "source_commit": "317ad7516869c12ab521a4622df334d05c6ae6fa67287c6b2f9a05d0d7f6c80f",
+    "created_utc": "2026-12-05T12:56:27.018621+00:00",
+    "started_utc": "2026-12-05T12:56:27.514082+00:00",
+    "finished_utc": "2026-12-05T12:59:07.471269+00:00",
+    "elapsed_seconds": 159.957187,
+    "cpu_cores": 2,
+    "provider_timeout_seconds": 300,
+    "local_watchdog_seconds": 265,
+    "qa_timeout_seconds": 100,
+    "task_cost_ceiling_usd": 0.06,
+    "estimated_task_cost_usd": 0.031991,
+    "estimate_usd_per_cpu_second": 0.0001,
+    "invoice_verified": false,
+    "os": "ubuntu",
+    "os_version": "24.04",
+    "architecture": "x86_64",
+    "python": "3.12.3",
+    "model_calls": 0,
+    "model_weights_loaded": 0
+  },
+  "provenance": {
+    "aggregate_sha256": "4c4a0e386f9a1054f0d4524e98f126bd3db00d5043a1a309567c501ba4bb6894",
+    "captured_provider_log_sha256": "1f42935db1b2bef0abd7368031f3f46a5dd4a954f94c710a3d6f3be6e784f60c",
+    "source_manifest_sha256": "948fed8513ff982ed7a2132a8a61a84c3ea071106fa5c164b43cb0ac4260f536",
+    "context_inventory_sha256": "d4a090cec462ba2b0058e15bddf50afe224ea277844f1cdf68289bf2e39ec486",
+    "context_files": 54,
+    "source_sha256": {
+      "prepare.py": "f872593bf6c387d333c1ffff1899af8a3ba4e69c386b06a1e247ffce5d48c33e",
+      "observe.py": "9277ecd75766a5405bb75ca0422bfbba13dae8dd85e7c028e2cfb22e11afd3ca",
+      "sealed_snapshot.py": "c163d742cc064db4e6424178e5521424fc18a8ccd2c67e6d1197c219f04a8a34",
+      "score.py": "596d6fef872876eb37651309967835be8b98a44e3f6c7087bb5c9104137140c4",
+      "isolate.py": "9fe5b82816059042636165062c90fec5c8ee8476120e685b24ecac0b71ef2890"
+    },
+    "dockerfile_sha256": "9b6cdb59ec9be98c63412f7247ac6c77f9df1384737626debdcf923480163815",
+    "runtime_base_image": "acrapertus8e27a79552.azurecr.io/workbench/competition-combined-extraction@sha256:cff8889fef6986a96ed040b6efafd3baf8fcd5f6d63573221637d98e25c4b85c",
+    "scorer_base_image": "acrapertus8e27a79552.azurecr.io/workbench/competition-official-score@sha256:be9e8a389faa9ddc66d74d2356051f77a3b1b8e39f8bfffe66369c7e79aed235",
+    "authentication": {
+      "en": "Azure run metadata and build output were read with team access. A separate registry query verified the image digest.",
+      "es": "Los metadatos de la ejecución y su salida se consultaron con acceso del equipo. Una consulta independiente al registro verificó la huella de la imagen."
+    },
+    "detached_signature": null
+  },
+  "original_fixture": {
+    "generator_commit": "9586f8755f720bfc46225e9a8bd5a8d44106b5798b16792ee305664db7bff327",
+    "generator_sha256": "4183f78be471f5758118ba5955a4c207c523696fd4e93ca7b0992bbb35ebba0c",
+    "historical_source_commit": "3a7f5d2e0da44034139cb1fc1f45c631f8b5ab9305bd651914102ffb029be264",
+    "historical_receipt_commit": "449166d878258f9d228ca4ead975358371d79cdab1ba65f28217d21b408cecec",
+    "historical_receipt_sha256": "3b43b1f3d7eb499293e1cb9bc3d1d24f75d0e388dab54fb76d55dca206a1e025",
+    "two_invoice_manifest_sha256": "93ec83a94b5b74940e3c16e5fd9c7202b37796f35b1afc9af334ee3acec511b6",
+    "pdf_sha256": [
+      "232afa6badbbe4f3a57e352a2f9a8e5b63294e23e03033af27969c5699b1f8cd",
+      "5d64ea9600c3c0d875e07249e5f67907202ad58162e14484d49c617557fa679c"
+    ],
+    "ledger_sha256": "80f5d8eb111eb9e69c4383dd740f6f0e1cf59de4d6a1e4fb4eb544065a084f57",
+    "ids_sha256": "eec23ef5743d3d8957b7847a70c25c51d5ea641c7d42a365a69347595484871c",
+    "template_sha256": "3c92d2010f03576c80b5a0697071f3388e2166f9b6d4576f1529264077e064c7",
+    "expected_answers_sha256": "b37b6bbddb140fe51aabe358ba189006cd84b98c17073a300569679c10c4a387"
+  },
+  "selected_fixture": {
+    "cohort": "known_authored_brev_first",
+    "rows": 1,
+    "zero_based_index": 0,
+    "fixture_sha256": "c3d1938a6e790ea45a2c56dc2eed7542374b3c130461676d1b9b33257167808f",
+    "files": {
+      "pdf": {
+        "bytes": 901,
+        "sha256": "232afa6badbbe4f3a57e352a2f9a8e5b63294e23e03033af27969c5699b1f8cd"
+      },
+      "ledger": {
+        "bytes": 16384,
+        "sha256": "80f5d8eb111eb9e69c4383dd740f6f0e1cf59de4d6a1e4fb4eb544065a084f57"
+      },
+      "ids": {
+        "bytes": 20,
+        "sha256": "40f89634a5d2a6924f2d09fc1ee4d9a7613ce2a8d84f77aee23509a9443ec322"
+      },
+      "expected": {
+        "bytes": 426,
+        "sha256": "8784f8229391c098a522f528b8b9f9ce58ad89bd505d04ac6747b9560a5ecf6c"
+      }
+    },
+    "expected_answer_location": {
+      "en": "Separate verifier stage only.",
+      "es": "Solo en la etapa separada de verificación."
+    }
+  },
+  "controls": {
+    "preparation": {
+      "description": {
+        "en": "The generator and original files matched their historical digests before the first row was selected. Preparation rejected an altered generator, an altered historical receipt and an existing output directory.",
+        "es": "El generador y los archivos originales coincidieron con sus huellas históricas antes de seleccionar la primera fila. La preparación rechazó un generador alterado, un comprobante histórico alterado y un directorio de salida existente."
+      },
+      "cli_help_checks": 3,
+      "negative_checks_passed": 3,
+      "default_writer_rejected": "3.45.1",
+      "matching_writer": "3.37.2",
+      "database_header_writer_version": 3037002,
+      "jammy_package": "libsqlite3-0 3.37.2-2ubuntu0.10 amd64",
+      "jammy_package_sha256": "8212df39c047b017e8dc72f7980527087c7e74de83fb9b56093d768058ed2f9a"
+    },
+    "scoring": {
+      "description": {
+        "en": "The first prediction copied the fictional expected values. The second changed the total and payment decision. A third control paired a changed CSV with its prior receipt.",
+        "es": "La primera predicción copió los valores esperados de la factura ficticia. La segunda cambió el total y la decisión de pago. El tercer control presentó un CSV alterado junto con su comprobante anterior."
+      },
+      "dependency_versions": {
+        "pandas": "2.3.3",
+        "pydantic": "2.14.4"
+      },
+      "fields": 15,
+      "model_calls": 0,
+      "answer_derived": {
+        "control_receipt_sha256": "09947b224cc68074a32d59739d1474cec1ebfdf1312d0c82376e47aecf3a329b",
+        "disposition_correct": true,
+        "measurement_sha256": "93d2c9ad5f9be5094b1fea2c64cbbac15c1fae8bca5f2b241337335e9ea1335a",
+        "normalized_matches": 15,
+        "official_classification": 1.0,
+        "official_combined": 1.0,
+        "official_extraction": 1.0,
+        "raw_exact_matches": 15
+      },
+      "altered_total_and_disposition": {
+        "control_receipt_sha256": "e35c54516eecdbe35d167cfbde66b432a8ff7b1f595150acf2c48d4d5afdcb47",
+        "disposition_correct": false,
+        "measurement_sha256": "fc2552466fd1c580cf2b34eca4ad095a35e64cc3e08480a08dbff2a1e7da242a",
+        "normalized_matches": 14,
+        "official_classification": 0.0,
+        "official_combined": 0.0,
+        "official_extraction": 0.8846153846153846,
+        "raw_exact_matches": 14
+      },
+      "altered_csv": {
+        "exit_code": 2,
+        "measurement_written": false,
+        "rejected": true
+      }
+    },
+    "sealed_file": {
+      "description": {
+        "en": "A nine-byte Linux memory file with four kernel seals passed. The checker rejected an unsealed file, a mismatched name and a link to an ordinary file.",
+        "es": "Un archivo de nueve bytes en memoria de Linux con cuatro sellos del kernel superó la comprobación. Se rechazaron un archivo sin sellos, un nombre distinto y un enlace a un archivo ordinario."
+      },
+      "bytes": 9,
+      "mismatched_or_unsealed_rejected": 3,
+      "model_calls": 0,
+      "sealed_matching_accepted": 1,
+      "seals": 4,
+      "test_count": 4
+    },
+    "network": {
+      "description": {
+        "en": "The build reported eth0 and lo. The strict loopback-only check rejected this environment. A separate Python guard probe exercised blocked addresses, blocked DNS and a local socket.",
+        "es": "La compilación detectó eth0 y lo. La comprobación estricta de interfaz local rechazó este entorno. Una prueba separada del control de Python ejercitó el bloqueo de direcciones y DNS, junto con un socket local."
+      },
+      "build_observation": {
+        "hf_hub_disable_telemetry": true,
+        "hf_hub_offline": true,
+        "interfaces": [
+          "eth0",
+          "lo"
+        ],
+        "loopback_only": false
+      },
+      "strict_loopback_gate_accepted": false,
+      "guard_counts": {
+        "canary": {
+          "allowed_loopback_bind": 1,
+          "allowed_loopback_connect": 1,
+          "allowed_numeric_lookup": 1,
+          "denied_address": 2,
+          "denied_dns": 2
+        },
+        "pipeline": {}
+      }
+    }
+  },
+  "private_runtime_image": {
+    "repository": "workbench/sponsor-native-payload",
+    "tag": "317ad7516869",
+    "digest": "sha256:9e3731932c50c4368dcd4332348fa472c6d22a466c1c5ad1f6aea06336c03cd3",
+    "registry": "acrapertus8e27a79552.azurecr.io",
+    "uid": 65534,
+    "verified_runtime_source_files": 38,
+    "included_fixture_files": 3,
+    "fixture_file_mode": "0444",
+    "fixture_directory_mode": "0555",
+    "readonly_inputs": true,
+    "expected_answer_in_final_image": false,
+    "base_inspection": {
+      "historical_test_sources": 17,
+      "historical_utils_sources": 0,
+      "project_data_files": 0
+    }
+  }
+}
