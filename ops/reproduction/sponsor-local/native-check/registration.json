@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "purpose": "One fresh native 8B execution on the first previously rehearsed, team-authored fictional invoice",
+  "cohort": "known_authored_brev_first",
+  "selected_index": 0,
+  "rows": 1,
+  "label_exposure": "Independent verifier after frozen predictions. Expected values defined before the prior two-invoice rehearsal.",
+  "fixture_generator_commit": "9586f8755f720bfc46225e9a8bd5a8d44106b5798b16792ee305664db7bff327",
+  "fixture_generator_sha256": "4183f78be471f5758118ba5955a4c207c523696fd4e93ca7b0992bbb35ebba0c",
+  "historical_receipt_sha256": "3b43b1f3d7eb499293e1cb9bc3d1d24f75d0e388dab54fb76d55dca206a1e025",
+  "original_expected_pair_sha256": "b37b6bbddb140fe51aabe358ba189006cd84b98c17073a300569679c10c4a387",
+  "ledger_sha256": "80f5d8eb111eb9e69c4383dd740f6f0e1cf59de4d6a1e4fb4eb544065a084f57",
+  "workflow_commit": "d55be40b2ca8061c2d0aeed945bea0967beff0ee06e66d0743250f2a5013374a",
+  "model": "swiss-ai/Apertus-v1.5-8B",
+  "revision": "1519de0ae7f3d114879291810a58259966f64c99",
+  "checkpoint_manifest_sha256": "267c7c5bc55ea0b30c6f2148bf0a8c172143524ee112d8cec6fa9ebbb59705e4",
+  "checkpoint_files": 14,
+  "profile": {
+    "device": "Tesla T4",
+    "quantization": "NF4-double",
+    "dtype": "float32"
+  },
+  "gpu_run": {
+    "maximum_executions": 1,
+    "maximum_seconds": 480,
+    "maximum_estimated_usd": 0.23,
+    "priority": "after the team's registered GPU work"
+  },
+  "outputs": [
+    "15 raw field matches",
+    "15 official field matches",
+    "printed and null field counts",
+    "official one-class classification and weighted extraction",
+    "complete raw extraction equality",
+    "ground-truth disposition correctness",
+    "per-phase native calls and generated tokens",
+    "actual isolation mode and limitations"
+  ]
+}
