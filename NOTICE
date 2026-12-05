@@ -1,0 +1,14 @@
+Foster · HackApertus Basel 2026 · Artificialy challenge
+
+The organizer's scoring implementation in utils/, tests/scoring_test.py,
+pyproject.toml, uv.lock and LICENSE are from HackApertus/basel-artificialy,
+revision 78fedf6778571e2060b3d35bcb26f5ce3eb8d0e4, under Apache License 2.0.
+See LICENSE. The upstream project did not include a separate NOTICE file.
+
+The Foster team's OCR, supplier evidence, read-only ledger, command-line runner,
+native model service and their tests are based on the team's workbench release
+6c975073b25fa06ba2ab04533106bf8c14ab46d6e1888ce6dab48800c42a7d74.
+The checkpoint manifest and snapshot reader are derived from team project-iac
+revision 34237c1ded5ca2a7e05747cd431a941a7073c9c3c10fa438aeffba9206e6621f.
+The reader is limited to the snapshot verification and staging functions.
+The model distribution and competition inputs have their own terms.

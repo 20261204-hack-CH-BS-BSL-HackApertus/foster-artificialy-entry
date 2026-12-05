@@ -1,0 +1,62 @@
+# Foster · To Pay, or Not to Pay
+
+Foster reads a PDF invoice and returns the eight printed field groups and a payment disposition for the Artificialy challenge at HackApertus Basel. Foster lee una factura en PDF, extrae los ocho grupos de datos impresos y decide si procede el pago. The [technical report](technical_report.md) describes the model and the use of the reference ledger. El [informe técnico](technical_report.md) describe el modelo y el uso del registro de referencia.
+
+## Build and verify · Compilar y verificar
+
+Run these commands on a Linux build sandbox with Docker. Use a CUDA-capable Linux worker for inference. Ejecute estas órdenes en un entorno Linux aislado con Docker. La inferencia requiere una GPU compatible con CUDA.
+
+```sh
+docker build --target verify -t foster-entry:verify .
+docker build --target runtime -t foster-entry:runtime .
+```
+
+Prepare the pinned Apertus snapshot from its publisher. Place exactly the files listed in [the checkpoint manifest](selfhost/checkpoint.json) in one read-only directory. Supply the organizer's private dataset directory with `test/`, `train/`, `submission.csv`, `train.csv`, `extraction.schema.json` and `elsinore.sqlite`. Prepare an empty private output directory writable by container UID 65534.
+
+Descargue la revisión de Apertus indicada en [el manifiesto](selfhost/checkpoint.json) y monte sus archivos en un directorio de solo lectura. El directorio privado del reto contiene los dos conjuntos de facturas, sus CSV, el esquema y la base SQLite. El usuario 65534 del contenedor necesita permiso de escritura en el directorio de salida.
+
+## Offline inference · Inferencia sin conexión
+
+Set `SNAPSHOT`, `DATA` and `PRIVATE` to absolute directories on the worker. The first command starts one loopback-only inference service with the model and data mounted read-only. The second invokes the PDF runner in the same network namespace. The output directory named `test-run` must be new.
+
+Defina `SNAPSHOT`, `DATA` y `PRIVATE` como rutas absolutas del servidor. La primera orden inicia el servicio de inferencia aislado. La segunda procesa los PDF y escribe los resultados en un directorio nuevo.
+
+```sh
+docker run --detach --name foster-invoice-run --gpus all --network none \
+  --mount "type=bind,source=$SNAPSHOT,target=/model,readonly" \
+  --mount "type=bind,source=$DATA,target=/data,readonly" \
+  --mount "type=bind,source=$PRIVATE,target=/output" \
+  foster-entry:runtime python3 service/server.py --snapshot /model --port 8128
+docker exec \
+  --env FOSTER_APERTUS_MODEL=swiss-ai/Apertus-v1.5-8B \
+  --env FOSTER_APERTUS_ENDPOINT=http://127.0.0.1:8128/v1/chat/completions \
+  foster-invoice-run python3 offline/run.py --pdf-dir /data/test \
+  --ledger /data/elsinore.sqlite --template /data/submission.csv --output-dir /output/test-run
+docker stop foster-invoice-run
+docker rm foster-invoice-run
+```
+
+Allow the service to finish model loading before invoking the second command. Check `receipt.json` for `status_counts` and the output digests. A fully accepted 200-row run has `{"accepted":200}`. The CLI records failed row status in `provenance.jsonl` and can write a held disposition on such rows. Keep the CSV and provenance private while reviewing them.
+
+Espere a que se cargue el modelo. Revise los estados y las huellas en `receipt.json` y `provenance.jsonl`. En una ejecución con 200 facturas aceptadas, `status_counts` contiene `{"accepted":200}`. El ejecutor registra los fallos por fila y puede asignarles una retención. Conserve los resultados y su procedencia en almacenamiento privado.
+
+## Checkpointed worker · Procesamiento por lotes
+
+The [batch worker](worker/batch.py) uses Azure managed identity for private storage, verifies the snapshot, and records each invoice separately. Its prefix is `foster/competition/<uuid>`. The blob layout under this prefix is `manifest.json`, `inputs/ledger.sqlite`, `inputs/{split}/{id}.pdf`, `rows/{split}/{id}.json`, and `status/{shard}.json`. A version 1 manifest contains `ledger_sha256` and an ordered `documents` list with `id`, `split`, `sha256` and `size` in bytes. The worker reads `FOSTER_BATCH_PREFIX`, `FOSTER_SHARD` (zero based), `FOSTER_SHARDS`, `STORAGE_ACCOUNT`, `BLOB_CONTAINER`, `AZURE_CLIENT_ID` and `MODEL_PREFIX=selfhost/models/swiss-ai/Apertus-v1.5-8B/1519de0ae7f3d114879291810a58259966f64c99`. Set `FOSTER_MANIFEST_SHA256` to the hash of the uploaded manifest.
+
+El [ejecutor por lotes](worker/batch.py) verifica la revisión del modelo, el registro y cada PDF. Guarda la respuesta de cada factura por separado y permite reanudar el procesamiento de una partición. `FOSTER_SHARD` indica la partición a partir de cero y `FOSTER_SHARDS` el total. La identidad administrada accede al almacenamiento privado. El prefijo y los archivos se organizan como se indica arriba.
+
+Start `python3 worker/batch.py` in the runtime image for each shard. After downloading the row checkpoints, run the verification command below with Python 3.11 or later. It exports `submission.csv` in the organizer's order once all 200 test invoices have verified predictions. It also reports scores for any labeled controls included in the manifest. On a partial run it writes an audit and exits with code 2.
+
+Ejecute `python3 worker/batch.py` para cada partición. Tras descargar los resultados privados, la siguiente orden verifica las huellas, el esquema y las pruebas de OCR e inferencia. Exporta el CSV cuando se han validado las 200 facturas de prueba. Si el lote está incompleto, guarda la auditoría y devuelve el código 2.
+
+```sh
+python3 verify/collect.py --dataset "$DATA" --manifest "$PRIVATE/manifest.json" \
+  --rows "$PRIVATE/rows" --output "$PRIVATE/verified"
+```
+
+To score a labeled CSV directly with the supplied official implementation, install the locked sponsor dependencies using `uv sync --frozen` inside the development sandbox and run the following command. Para evaluar un CSV etiquetado con el código oficial, instale las dependencias mediante `uv sync --frozen` dentro del entorno de desarrollo y ejecute la orden siguiente.
+
+```sh
+uv run --frozen python -m utils.score "$PRIVATE/train-predictions.csv" "$DATA/train.csv" --only-submitted
+```
