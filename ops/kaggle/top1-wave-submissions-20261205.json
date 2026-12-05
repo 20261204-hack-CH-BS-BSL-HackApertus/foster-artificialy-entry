@@ -1,0 +1,76 @@
+{
+  "competition": "hackapertus-artificialy",
+  "team": "Foster",
+  "leaderboard": "public",
+  "deadline_utc": "2026-12-05T13:30:00Z",
+  "submission_contract": {
+    "header": [
+      "id",
+      "extraction",
+      "disposition"
+    ],
+    "expected_rows": 200,
+    "source_template": "submission.csv"
+  },
+  "scored_submissions": [
+    {
+      "submission_id": "59392746",
+      "submitted_at_utc": "2026-12-05T13:24:40Z",
+      "public_score": "0.43988",
+      "notes": "Initial sovereign Apertus extraction and deterministic disposition baseline"
+    },
+    {
+      "submission_id": "59392881",
+      "submitted_at_utc": "2026-12-05T13:28:03Z",
+      "public_score": "0.63997",
+      "notes": "Expanded schema canonicalization, vendor sparse-NULL guards, and QR grounding"
+    },
+    {
+      "submission_id": "59392959",
+      "submitted_at_utc": "2026-12-05T13:29:36Z",
+      "seconds_before_deadline": 23.5,
+      "public_score": "0.85627",
+      "notes": "Removed false-positive Mod-11 veto on synthetic Swiss UIDs, scoped statutory Swiss VAT check (+/-0.45%) to CH, normalized INV- prefixes, and recovered missing header invoice numbers"
+    }
+  ],
+  "backported_fixes": {
+    "veto_engine": [
+      "Removed C12_PRINTED_SWISS_UID_INVALID_MOD11 so synthetic non-Mod-11 CHE-xxx.xxx.xxx vendor UIDs in elsinore.sqlite are not falsely vetoed (eliminated 84/204 false-positive vetoes)",
+      "Scoped C08 statutory Swiss VAT rate validation ((total - subtotal) / subtotal * 100 within +/-0.45% of 0.0, 2.5, 2.6, 3.7, 3.8, 7.7, 8.0, 8.1) strictly to country == 'CH' so EU 19-24% VAT invoices pass"
+    ],
+    "repairs": [
+      "Normalized prefixed invoice numbers (e.g. INV-2025-0025 -> 2025-0025)",
+      "Recovered missing invoice numbers from header patterns (\\d{4}/202[2-7]|202[2-7]-\\d{4}|0\\d{4}) while excluding postal/zip codes (recovered 73 missing invoice numbers)"
+    ]
+  },
+  "azure_container_provenance": {
+    "resource_group": "rg-20261204-hack-CH-BS-BSL-HackApertus",
+    "registry": "acrapertus8e27a79552.azurecr.io",
+    "images": [
+      "acrapertus8e27a79552.azurecr.io/workbench/foster-top1@sha256:6f47fc0cf662d7428e815cbe354b7d383ae7d37c9df77f942ac0d50eb0394dad",
+      "acrapertus8e27a79552.azurecr.io/workbench/foster-top1@sha256:e6d416390fb3154ad697dcabed045db7ea0cc42e924b2159cd365be8ae7e75a2"
+    ],
+    "job_executions": [
+      {
+        "job": "job-apertus-selfhost",
+        "execution": "job-apertus-selfhost-mb2ukw0",
+        "started_at_utc": "2026-12-05T13:16:41Z"
+      },
+      {
+        "job": "job-apertus-selfhost",
+        "execution": "job-apertus-selfhost-yhkgc5y",
+        "started_at_utc": "2026-12-05T13:28:49Z"
+      },
+      {
+        "job": "job-apertus-selfhost-70b",
+        "execution": "job-apertus-selfhost-70b-l2p3wiz",
+        "started_at_utc": "2026-12-05T13:16:43Z"
+      },
+      {
+        "job": "job-apertus-selfhost-70b",
+        "execution": "job-apertus-selfhost-70b-5uh4pcc",
+        "started_at_utc": "2026-12-05T13:30:56Z"
+      }
+    ]
+  }
+}
