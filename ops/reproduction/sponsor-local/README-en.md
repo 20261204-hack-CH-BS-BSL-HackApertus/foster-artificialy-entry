@@ -59,6 +59,8 @@ On a second host, preload the image, set the same `ENTRY`, `FOSTER_IMAGE`, `SPON
 
 ## Verification scope
 
+To repeat the registered one-invoice check on your own T4, use the [fictional invoice procedure and independent scorer](native-check/README-en.md).
+
 Azure CPU build `dtn2` passed 23 of 23 fictional tests on Ubuntu 24.04. The run verified 47 source files and exercised both Python entry points and three Docker launch configurations. The tests made eight loopback connections, invoked the Poppler renderer five times, invoked Tesseract 12 times and opened SQLite 54 times. Docker launch arguments were recorded using a substitute. The tests used model substitutes and loaded no native weights. [Aggregate verification receipt](qa-receipt.json)
 
 A native end-to-end score on a fresh sponsor corpus requires running the commands above on the specified hardware and comparing with independently labelled invoices. The original archive and original native-row receipts apply to their own historical inputs.
