@@ -1,0 +1,116 @@
+{
+  "competition": "hackapertus-artificialy",
+  "team": "Foster",
+  "checked_at_utc": "2026-12-05T14:48:06Z",
+  "purpose": "Verify the sizes and SHA-256 digests of seven archived submission files named in the team receipt.",
+  "team_source": {
+    "path": "ops/kaggle/kaggle-wave-receipt-20261205.json",
+    "git_commit": "7b7f44be4207a3ab498d15913a86799572046526253cdd77ca872700851a9156",
+    "sha256": "789faeb5b1685f3708040f601b9ed91fa04154191742b68326b21619bf04dd93"
+  },
+  "authenticated_kaggle_metadata_source": {
+    "path": "ops/kaggle/wave-attribution-corroboration-20261205.json",
+    "git_commit": "832cf0c23cb8c740f61dbb1378ce1a3a5a87519d2b649c205d5e574f3932dc06",
+    "sha256": "1d24dc0a72b492100d66ee6d38124f187615a18d23fb1bb0474b5cba217d7f75"
+  },
+  "comparison": {
+    "named_archived_files": 7,
+    "matching_team_filenames_sizes_and_sha256": 7,
+    "matching_kaggle_reported_sizes": 7,
+    "on_time_submission_refs": [
+      "59392746",
+      "59392881",
+      "59392959"
+    ],
+    "post_deadline_submission_refs": [
+      "59393458",
+      "59393460",
+      "59393653",
+      "59393722"
+    ],
+    "ref_assignment": "The team receipt supplies the association between archived filenames and Kaggle submission references."
+  },
+  "execution": {
+    "environment": "Azure Ubuntu",
+    "start_utc": "2026-12-05T14:47:34Z",
+    "end_utc": "2026-12-05T14:48:06Z",
+    "elapsed_seconds": 32,
+    "status": "Succeeded",
+    "operation": "A CPU worker streamed each opaque file and computed its byte length and SHA-256. It did not parse invoice records.",
+    "worker_result_sha256": "7343b810c0c60ecb2e952069c5b8e39588cdbdd3beef10066be597be8f93d3a4",
+    "worker_result_encoding": "UTF-8 with sorted JSON keys, compact comma and colon separators, and no trailing newline.",
+    "terminal_record_sha256": "12df4ef22909ad9adb7e39ea4331092a65f43ed46125b82aacc7b269c8c9a7a9"
+  },
+  "worker_result": {
+    "case_parsing": false,
+    "files": [
+      {
+        "bytes": 90010,
+        "file": "wave1_now_submission.csv",
+        "ref": "59392746",
+        "sha256": "461bbe260255e47831cd937e6029a5995bc71118d89e775d7a114b6c11f3c966"
+      },
+      {
+        "bytes": 89809,
+        "file": "wave2_calibrated_submission.csv",
+        "ref": "59392881",
+        "sha256": "851ebbcb8df93201314f5631af64a1214d1e8158886762af85d5a1ebd27ae68f"
+      },
+      {
+        "bytes": 90242,
+        "file": "wave3_top1_submission.csv",
+        "ref": "59392959",
+        "sha256": "a163f0a9b9d4bb29da1b746f93f52cf32fb8639f7b497c887abd0482431c7132"
+      },
+      {
+        "bytes": 90118,
+        "file": "wave5_det_submission.csv",
+        "ref": "59393458",
+        "sha256": "ed354bbda3976c8a831a4ae365eb1fc0a436f0b0fc0ef8b9548f530aeb1b5b68"
+      },
+      {
+        "bytes": 90230,
+        "file": "wave5_ens_submission.csv",
+        "ref": "59393460",
+        "sha256": "4f733c75a90551e005d08d35d8b6027bbdb597cc62ee511e5d1b7515d26acd7c"
+      },
+      {
+        "bytes": 90365,
+        "file": "wave6_master_submission.csv",
+        "ref": "59393653",
+        "sha256": "cfedb3bfa4f260b378745fcca25013382ae52292d1777705664fc8fecc17b7ac"
+      },
+      {
+        "bytes": 90372,
+        "file": "wave7_100cls_submission.csv",
+        "ref": "59393722",
+        "sha256": "042e9e16e753fbeff5b9081b5e9d35f3074271d05668b609f4d53649d1744afc"
+      }
+    ],
+    "os": "Ubuntu",
+    "schema": 1,
+    "scope": "present workspace copies transported as opaque bytes to Azure Ubuntu"
+  },
+  "cleanup": {
+    "verified_at_utc": "2026-12-05T14:48:12.187832Z",
+    "temporary_inputs": 7,
+    "temporary_objects_removed_including_result": 8,
+    "objects_and_versions_remaining_under_temporary_prefix": 0,
+    "cleanup_record_sha256": "f96af9806b177ede806759608e700342f629dcd04128ca000795f85a90780282"
+  },
+  "interpretation": {
+    "archived_files": "The independent checksum applies to the archived bytes supplied for this check. The authenticated Kaggle response supplies acceptance times, scores and file sizes. It returned no Kaggle-computed digest of the uploaded bytes.",
+    "execution_attribution": "The team attributes Wave 3 to Apertus v1.5 8B and 70B, OCR, Swiss QR, invoice-number repairs and calibrated vetoes. The gateway code in the cited source calls 8B first and conditionally escalates to 70B. A per-invoice execution trace or a later adapter-to-submission attestation would be needed to verify those runtime details for a specific archive.",
+    "invoice_number_count": "The team reports 73 missing invoice numbers recovered. This byte-level check did not compare records or validate recoveries against hidden labels."
+  },
+  "method_sources": {
+    "git_commit": "9ddaf39c7b25164dcc98145e58fea77b83bda416b0ab3415ba1464149b1dc4f2",
+    "team_method_receipt": "ops/kaggle/top1-wave-submissions-20261205.json",
+    "team_method_receipt_sha256": "5badfa1c9d5890a1cf73e87cc24a76820027a59659be3a897e4d47224ba7c834",
+    "source_files": [
+      "top1_pipeline/runner.py",
+      "top1_pipeline/repairs_codes.py",
+      "top1_pipeline/veto_engine.py"
+    ]
+  }
+}
