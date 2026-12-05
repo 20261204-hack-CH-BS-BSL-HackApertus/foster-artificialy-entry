@@ -42,6 +42,8 @@ Espere a que se cargue el modelo. Revise los estados y las huellas en `receipt.j
 
 ### Compose and Apple container · Compose y Apple container
 
+The [two-invoice GPU walkthrough](ops/offline-synthetic-run.md) runs the offline reader on authored inputs and checks its private outputs against known answers. La [guía de dos facturas sintéticas](ops/offline-synthetic-run.md) permite ejecutar el lector sin conexión y comprobar sus salidas privadas con respuestas conocidas.
+
 For development on a Linux GPU worker, copy `.env.example` to `.env` and replace the three directory paths. The worker needs the `foster-entry:runtime` image built above and one NVIDIA GPU available to Docker. Compose waits for the loaded model and runs the invoice reader inside the isolated container. Use a fresh output directory for each run.
 
 Para el desarrollo en Linux con GPU, copie `.env.example` a `.env` y ajuste las tres rutas. Docker necesita la imagen `foster-entry:runtime` compilada arriba y acceso a una GPU NVIDIA. Compose espera a que el modelo esté listo y ejecuta el lector dentro del contenedor aislado. Use un directorio de salida nuevo para cada lote.
