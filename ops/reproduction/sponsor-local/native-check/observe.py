@@ -121,7 +121,13 @@ def run(args, state):
     import sponsor_batch
     import focused
 
+    open_predictor = focused.open_predictor
+    if args.sealed_checkpoint_files:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from sealed_snapshot import open_predictor
+
     report = {"schema": 1, "method": "single_real_sponsor_local_focused8", "network": network,
+              "snapshot_backing": "sealed_memfd_shards" if args.sealed_checkpoint_files else "regular_files",
               "source_sha256": {name: file_sha(path) for name, path in (
                   ("observe.py", Path(__file__)), ("focused.py", LOCAL / "focused.py"),
                   ("sponsor_batch.py", LOCAL / "sponsor_batch.py"))}}
@@ -137,7 +143,7 @@ def run(args, state):
             state["stage"] = "model_load"
             progress("pre_load")
             load_start = monotonic()
-            with focused.open_predictor(snapshot) as predict:
+            with open_predictor(snapshot) as predict:
                 production, _, first, focused_reader = predict.args
                 native = first.native
                 check(type(native) is production.NativeModel and focused_reader.native is native
@@ -189,6 +195,8 @@ def main():
     for option in ("pdf-dir", "ids", "ledger", "snapshot", "output-dir", "observation"):
         parser.add_argument("--" + option, type=Path, required=True)
     parser.add_argument("--require-loopback-only", action="store_true")
+    parser.add_argument("--sealed-checkpoint-files", action="store_true",
+                        help="Verify six locked Linux memfds staged by the managed test guest.")
     args = parser.parse_args()
     os.umask(0o077)
     state = {"stage": "network"}
