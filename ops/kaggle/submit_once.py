@@ -8,13 +8,14 @@ import io
 import json
 import math
 import os
+import re
 import stat
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib import error, parse, request
 
-from config import COMPETITION, REVISION, RPC, STORAGE_HOST, TEAM, SubmissionError, credential
+from config import COMPETITION, GOOGLE_JSON_HOST, REVISION, RPC, STORAGE_HOST, TEAM, SubmissionError, credential
 
 
 COLUMNS = ["id", "extraction", "disposition"]
@@ -132,13 +133,25 @@ def receipt_for(path, state, row):
     return state
 
 
+def storage_destination(url):
+    dest = parse.urlsplit(url)
+    if (dest.scheme != "https" or dest.port not in (None, 443) or dest.username is not None
+            or dest.password is not None or dest.fragment):
+        return False
+    if dest.hostname == STORAGE_HOST:
+        return True
+    bucket_endpoint = r"/upload/storage/v1/b/[a-z0-9][a-z0-9._-]{1,220}[a-z0-9]/o"
+    if dest.hostname != GOOGLE_JSON_HOST or not re.fullmatch(bucket_endpoint, dest.path):
+        return False
+    query = parse.parse_qs(dest.query, keep_blank_values=True, max_num_fields=3)
+    return (set(query) == {"uploadType", "upload_id"} and query["uploadType"] == ["resumable"]
+            and len(query["upload_id"]) == 1 and bool(query["upload_id"][0]))
+
+
 def upload(payload, modified):
     result = api("StartSubmissionUpload", {"competitionName": COMPETITION, "fileName": "submission.csv",
                  "contentLength": len(payload), "lastModifiedEpochSeconds": int(modified)})
-    dest = parse.urlsplit(result["createUrl"])
-    ensure(dest.scheme == "https" and dest.hostname == STORAGE_HOST and dest.port in (None, 443)
-           and dest.username is None and dest.password is None and not dest.fragment,
-           "Unexpected Kaggle storage origin.")
+    ensure(storage_destination(result["createUrl"]), "Unexpected Kaggle storage origin.")
     ensure(isinstance(result.get("token"), str) and result["token"], "Kaggle file token missing.")
     req = request.Request(result["createUrl"], payload, {"Content-Length": str(len(payload))}, method="PUT")
     with request.build_opener(NoRedirect()).open(req, timeout=90) as response:

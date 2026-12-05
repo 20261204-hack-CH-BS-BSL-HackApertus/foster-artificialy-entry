@@ -21,6 +21,8 @@ import submit_once as app
 COMPETITION = "hackapertus-artificialy"
 API = "https://api.kaggle.com/v1/competitions.CompetitionApiService/"
 STORAGE = "https://storage.googleapis.com/synthetic-bucket/fictional-upload"
+JSON_ENDPOINT = "https://www.googleapis.com/upload/storage/v1/b/fictional-test-bucket/o"
+JSON_SESSION = JSON_ENDPOINT + "?uploadType=resumable&upload_id=fictional-session-id"
 DUMMY_TOKEN = "noncredential-for-offline-tests"
 REFERENCE = 37
 
@@ -104,7 +106,7 @@ class SubmissionTests(unittest.TestCase):
 
     def open(self, req, timeout):
         self.assertGreater(timeout, 0)
-        if req.full_url == STORAGE:
+        if req.full_url in {STORAGE, JSON_SESSION}:
             self.assertEqual(req.get_method(), "PUT")
             self.assertIsNone(req.get_header("Authorization"))
             self.assertIsNone(req.get_header("Cookie"))
@@ -223,6 +225,36 @@ class SubmissionTests(unittest.TestCase):
                 self.assertFalse(self.journal.exists())
         self.assertNotIn("StartSubmissionUpload", self.calls)
         self.assertNotIn("PUT", self.calls)
+
+    def test_google_storage_json_session_uploads_without_the_kaggle_credential(self):
+        self.storage_url = JSON_SESSION
+        self.assertEqual(app.submit(self.options)["ref"], REFERENCE)
+        self.assertEqual(self.calls.count("PUT"), 1)
+        self.assertEqual(self.calls.count("CreateSubmission"), 1)
+
+    def test_google_json_origin_only_accepts_the_resumable_upload_route(self):
+        query = "?uploadType=resumable&upload_id=fictional-session-id"
+        invalid_urls = [
+            "https://www.googleapis.com/storage/v1/b/fictional-test-bucket/o" + query,
+            "https://www.googleapis.com/upload/storage/v1/b//o" + query,
+            JSON_ENDPOINT + "/extra" + query,
+            JSON_ENDPOINT + "?uploadType=media&upload_id=fictional-session-id",
+            JSON_ENDPOINT + "?uploadType=resumable",
+            JSON_ENDPOINT + "?uploadType=resumable&upload_id=",
+            JSON_SESSION + "&another=unrequested",
+            JSON_SESSION + "&upload_id=other-session-id",
+            JSON_SESSION + "#unrequested",
+            JSON_SESSION.replace("https://", "https://fixture@"),
+            JSON_SESSION.replace(".com/", ".com:444/"),
+            JSON_SESSION.replace("www.googleapis.com", "api.example.invalid"),
+        ]
+        for url in invalid_urls:
+            with self.subTest(url=url):
+                self.storage_url = url
+                with self.assertRaises(ValueError):
+                    app.submit(self.options)
+        self.assertNotIn("PUT", self.calls)
+        self.assertNotIn("CreateSubmission", self.calls)
 
     def test_untrusted_signed_destination_cannot_receive_any_bytes(self):
         for url in ["http://storage.googleapis.com/plaintext", "https://example.invalid/upload",

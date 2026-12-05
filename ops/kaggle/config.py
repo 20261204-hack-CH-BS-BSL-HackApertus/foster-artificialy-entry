@@ -8,6 +8,7 @@ TEAM = "Foster"
 REVISION = "1519de0ae7f3d114879291810a58259966f64c99"
 RPC = "https://api.kaggle.com/v1/competitions.CompetitionApiService/"
 STORAGE_HOST = "storage.googleapis.com"
+GOOGLE_JSON_HOST = "www.googleapis.com"
 
 
 class SubmissionError(ValueError):
