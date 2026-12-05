@@ -27,7 +27,8 @@ RUN python3 -m pytest -q -p no:cacheprovider tests/scoring_test.py && \
 FROM base AS runtime
 RUN python3 -m pip install --index-url https://download.pytorch.org/whl/cu126 torch==2.8.0 torchvision==0.23.0 && \
     python3 -m pip install -r worker/requirements.txt && python3 -m pip check && \
-    python3 -c 'from transformers import Apertus1p5ForConditionalGeneration; from azure.storage.blob import ContainerClient'
+    python3 -c 'from transformers import Apertus1p5ForConditionalGeneration; from azure.storage.blob import ContainerClient' && \
+    PYTHONPATH=/opt/foster/worker python3 -c 'import batch, date_recovery, grounded, recovery; assert batch.RecoveringApertus is recovery.RecoveringApertus and batch.select_field_r3 is date_recovery.select_field_r3 and date_recovery.select_field is grounded.select_field'
 ENV PYTHONPATH=/opt/selfhost HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1
 USER 65534:65534
 CMD ["python3","service/server.py","--help"]
