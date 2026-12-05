@@ -6,7 +6,7 @@ Esta prueba ejecuta el modelo 8B en una Tesla T4 del patrocinador con la primera
 
 ## Preparar el equipo
 
-Utilice Bash en Ubuntu 24.04/amd64 con Python 3.12 del sistema, Git, `dpkg-deb`, Docker con soporte para NVIDIA y una cuenta sin privilegios de root con acceso a Docker. Para acceder a los montajes privados, el UID y el GID del contenedor deben corresponder a los de esa cuenta del equipo anfitrión, como ocurre en la configuración estándar de Docker con el servicio ejecutado como root. La inferencia utiliza una Tesla T4 de 16 GiB y solicita 8 CPU y 56 GiB de RAM. Defina cuatro variables con rutas absolutas sin comas. [Instrucciones del ejecutor](../README-es.md) · [Manifiesto de los pesos](../../../../selfhost/checkpoint.json)
+Utilice Bash en Ubuntu 24.04/amd64 con Python 3.12 del sistema, Git, `dpkg-deb`, Docker con soporte para NVIDIA y una cuenta sin privilegios de root con acceso a Docker. Para acceder a los montajes privados, el UID y el GID del contenedor deben corresponder a los de esa cuenta del equipo anfitrión, como ocurre en la configuración estándar de Docker con el servicio ejecutado como root. La inferencia utiliza una Tesla T4 de 16 GiB visible como GPU 0 en Docker y solicita 8 CPU y 56 GiB de RAM. Defina cuatro variables con rutas absolutas sin comas. [Instrucciones del ejecutor](../README-es.md) · [Manifiesto de los pesos](../../../../selfhost/checkpoint.json)
 
 | Variable | Contenido |
 |---|---|

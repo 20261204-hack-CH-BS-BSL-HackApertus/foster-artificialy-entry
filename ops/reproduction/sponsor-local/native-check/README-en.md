@@ -6,7 +6,7 @@ Run the first of Foster’s two previously rehearsed fictional invoices on a spo
 
 ## Operator inputs
 
-Use Bash on Ubuntu 24.04/amd64 with system Python 3.12, Git, `dpkg-deb`, NVIDIA-enabled Docker and a non-root Docker user. The private bind mounts require the container’s numeric UID/GID to map to that same host account, as with standard rootful Docker. The GPU stage requests 8 CPUs, 56 GiB RAM and a 16 GiB Tesla T4. Set these four variables to absolute paths without commas. [Focused runner and model profile](../README-en.md) · [14-file checkpoint manifest](../../../../selfhost/checkpoint.json)
+Use Bash on Ubuntu 24.04/amd64 with system Python 3.12, Git, `dpkg-deb`, NVIDIA-enabled Docker and a non-root Docker user. The private bind mounts require the container’s numeric UID/GID to map to that same host account, as with standard rootful Docker. The GPU stage requests 8 CPUs, 56 GiB RAM and a 16 GiB Tesla T4 at Docker GPU index 0. Set these four variables to absolute paths without commas. [Focused runner and model profile](../README-en.md) · [14-file checkpoint manifest](../../../../selfhost/checkpoint.json)
 
 | Variable | What to provide |
 |---|---|
