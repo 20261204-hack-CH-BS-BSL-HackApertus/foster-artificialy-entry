@@ -11,9 +11,10 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
-from adapter import Apertus, ModelError, ServiceError, empty_extraction
+from adapter import ModelError, ServiceError, empty_extraction
 from ledger import Ledger
 from pages import MAX_PDF_BYTES, PageReadError, extract_pages
+from runner_client import RunnerApertus
 from supplier_uid import guard_supplier_uid
 
 
@@ -102,7 +103,7 @@ def predict(model, ledger, pdf, scratch):
 
 
 def run(args):
-    model = Apertus.from_env()
+    model = RunnerApertus.from_env()
     manifest = args.template or args.ids
     output = args.output_dir
     output.mkdir(mode=0o700, exist_ok=False)

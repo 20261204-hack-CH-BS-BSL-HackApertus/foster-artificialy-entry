@@ -60,11 +60,34 @@ class InvoiceHandler(BaseHTTPRequestHandler):
     def error(self, status, code):
         self.reply(status, {"error": {"code": code}})
 
+    def serve_recovery(self, body):
+        try:
+            from structured import read_recovery, recover
+            from adapter import ModelError
+        except Exception:
+            return self.error(500, "model_failed")
+        try:
+            operation, data = read_recovery(body)
+        except (ValueError, RecursionError):
+            return self.error(400, "invalid_request")
+        except Exception:
+            return self.error(500, "model_failed")
+        try:
+            result = recover(self.server.backend, operation, data)
+        except ModelError:
+            return self.error(422, "recovery_unusable")
+        except ContextLimit:
+            return self.error(400, "context_length_exceeded")
+        except Exception:
+            return self.error(500, "model_failed")
+        self.reply(200, {"model": MODEL_ID, "result": result})
+
     def do_POST(self):
         if (self.headers.get_all("Host") != [f"127.0.0.1:{self.server.server_port}"]
                 or "Origin" in self.headers or "Sec-Fetch-Site" in self.headers):
             return self.error(403, "untrusted_origin")
-        if self.path != "/v1/chat/completions":
+        recovery = self.path == "/v1/foster/recovery" and getattr(self.server, "recovery_enabled", False)
+        if self.path != "/v1/chat/completions" and not recovery:
             return self.error(404, "unknown_path")
         if "Transfer-Encoding" in self.headers or self.headers.get_content_type() != "application/json":
             return self.error(415, "unsupported_body")
@@ -78,6 +101,11 @@ class InvoiceHandler(BaseHTTPRequestHandler):
             body = self.rfile.read(length)
             if len(body) != length:
                 raise ValueError("short_body")
+        except (ValueError, RecursionError, OSError):
+            return self.error(400, "invalid_request")
+        if recovery:
+            return self.serve_recovery(body)
+        try:
             messages, limit = read_request(body)
         except (ValueError, RecursionError, OSError):
             return self.error(400, "invalid_request")
@@ -96,9 +124,10 @@ class InvoiceHandler(BaseHTTPRequestHandler):
         })
 
 
-def make_server(model, port=0):
+def make_server(model, port=0, *, recovery_enabled=False):
     server = HTTPServer(("127.0.0.1", port), InvoiceHandler)
     server.backend = model
+    server.recovery_enabled = recovery_enabled
     return server
 
 
@@ -111,7 +140,7 @@ def main():
     if not 1 <= args.port <= 65535:
         parser.error("--port must be between 1 and 65535")
     model = NativeModel(args.snapshot, manifest=args.manifest)
-    with make_server(model, args.port) as server:
+    with make_server(model, args.port, recovery_enabled=True) as server:
         server.serve_forever()
 
 
