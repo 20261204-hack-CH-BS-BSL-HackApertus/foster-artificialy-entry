@@ -1,0 +1,407 @@
+"""Run a single, private, eight-invoice extraction experiment; persist predictions before scoring."""
+from contextlib import ExitStack, redirect_stderr, redirect_stdout
+from copy import deepcopy
+from hashlib import sha256
+import json
+from math import isclose
+import os
+from pathlib import Path
+import re
+import sys
+from tempfile import TemporaryDirectory
+from threading import Thread
+from uuid import UUID
+
+from adapter import validate_extraction
+from azure.core.exceptions import ResourceExistsError, ResourceNotFoundError
+from azure.identity import ManagedIdentityCredential
+from azure.storage.blob import ContainerClient
+from batch import COUNTERS, bytes_from_blob, checked_file, read_manifest, row_identity
+from batch_transport import BatchApertus, BatchTransportError, generation_delta, make_batch_server
+from job import fetch_snapshot
+from ledger import Ledger
+from model import DEFAULT_MANIFEST, MANIFEST_SHA256 as SNAPSHOT_SHA, MODEL_ID, REVISION, NativeModel
+from pages import MAX_PDF_BYTES
+from recovery import RecoveringApertus
+
+ACCOUNT = "@@FOSTER_PRIVATE_ACCOUNT@@"
+CONTAINER = "@@FOSTER_PRIVATE_CONTAINER@@"
+RUN_ROOT = "foster/competition/@@FOSTER_PRIVATE_SOURCE@@"
+SOURCE_MANIFEST_SHA = "f71337ec2913c6b11e76acf48daf60a7e37c3d1ebde67814a0af63017c0ddf2f"
+LEDGER_SHA = "da085e7e634b5e34a338ff47800265d7730214bf35da7ac1c90f0e8a9cd8f41c"
+MODEL_PREFIX = f"selfhost/models/{MODEL_ID}/{REVISION}"
+HEX = re.compile(r"[0-9a-f]{64}")
+DECISIONS = {"pay", "not_pay"}
+JSON_LIMIT = 1 << 20
+
+
+def require(condition, reason):
+    if not condition:
+        raise ValueError(reason)
+
+
+def digest(raw):
+    return sha256(raw).hexdigest()
+
+
+def canonical(value):
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+
+
+def unique(pairs):
+    value = dict(pairs)
+    require(len(value) == len(pairs), "duplicate_json_key")
+    return value
+
+
+def invalid_constant(_):
+    raise ValueError("nonfinite_json")
+
+
+def decode(raw):
+    return json.loads(raw, object_pairs_hook=unique, parse_constant=invalid_constant)
+
+
+def fingerprint(value):
+    return isinstance(value, str) and HEX.fullmatch(value) is not None
+
+
+def read_verified(container, name, expected, maximum=JSON_LIMIT):
+    require(fingerprint(expected), "invalid_input_fingerprint")
+    raw, _ = bytes_from_blob(container.get_blob_client(name), maximum)
+    require(digest(raw) == expected, "input_fingerprint_mismatch")
+    return raw
+
+
+def immutable(container, name, raw):
+    blob = container.get_blob_client(name)
+    try:
+        blob.upload_blob(raw, overwrite=False)
+    except ResourceExistsError:
+        pass
+    stored, _ = bytes_from_blob(blob, len(raw))
+    require(stored == raw, "immutable_output_conflict")
+
+
+def original_sources(raw_manifest):
+    require(digest(raw_manifest) == SOURCE_MANIFEST_SHA, "unexpected_original_manifest")
+    manifest = read_manifest(raw_manifest)
+    require(manifest["ledger_sha256"] == LEDGER_SHA, "unexpected_original_ledger")
+    docs = [doc for doc in manifest["documents"] if doc["split"] == "train"]
+    require(len(docs) == 8 and len({doc["id"] for doc in docs}) == 8, "wrong_development_scope")
+    return docs
+
+
+def original_checkpoint(raw, document, source_sha):
+    require(document["split"] == "train" and digest(raw) == source_sha, "wrong_original_row")
+    row = decode(raw)
+    identity = row_identity(document, {"ledger_sha256": LEDGER_SHA}, SOURCE_MANIFEST_SHA)
+    require(all(row.get(k) == v for k, v in identity.items()), "original_identity_mismatch")
+    pages = row.get("pages")
+    require(row.get("status") == "accepted" and row.get("disposition") in DECISIONS and
+            isinstance(pages, list) and pages and all(isinstance(p, dict) and p.get("source") == "ocr" and
+            type(p.get("page")) is int and p["page"] == n for n, p in enumerate(pages, 1)),
+            "original_ocr_or_status_invalid")
+    calls = row.get("generation", {}).get("calls")
+    require(type(calls) is int and calls >= 2 and isinstance(row.get("lookup"), dict) and
+            validate_extraction(row["extraction"]) == row["extraction"], "invalid_original_prediction")
+    return row["extraction"]
+
+
+def fresh_snapshot(container, work, cleanup):
+    checkpoint = DEFAULT_MANIFEST.read_bytes()
+    require(digest(checkpoint) == SNAPSHOT_SHA, "unexpected_snapshot_manifest")
+    manifest = decode(checkpoint)
+    require(manifest["repository"] == MODEL_ID and manifest["revision"] == REVISION, "wrong_snapshot")
+    folder = work / "snapshot"
+    folder.mkdir()
+    fetch_snapshot(container, MODEL_PREFIX, manifest, folder, cleanup)
+    native = NativeModel(folder, already_verified=True)
+    require(native.metadata["model"] == MODEL_ID and native.metadata["revision"] == REVISION and
+            native.metadata["manifest_sha256"] == SNAPSHOT_SHA and native.metadata["device"] == "Tesla T4" and
+            native.metadata["quantization"] == "NF4-double" and native.metadata["dtype"] == "float32",
+            "unexpected_native_model")
+    return native
+
+
+def counters(native):
+    return {key: native.metadata[key] for key in COUNTERS}
+
+
+PHASE = "exploratory_train_only"
+FIELDS = ("issuer.uid", "payment.iban")
+PLAN_KEYS = {"version", "phase", "manifest_sha256", "ledger_sha256", "source_sha256", "fields", "documents"}
+DOC_KEYS = {"id", "split", "pdf_sha256", "source_checkpoint_sha256"}
+ROW_KEYS = DOC_KEYS | {"status", "extraction", "disposition", "flags_sha256", "generation", "field_review", "decision"}
+
+
+def validate_plan(raw, expected_hash, docs, source_hash):
+    require(digest(raw) == expected_hash and fingerprint(source_hash), "invalid_plan_binding")
+    plan = decode(raw)
+    require(isinstance(plan, dict) and set(plan) == PLAN_KEYS and canonical(plan) == raw, "invalid_plan_encoding")
+    require(type(plan["version"]) is int and plan["version"] == 1 and plan["phase"] == PHASE and
+            plan["source_sha256"] == source_hash and plan["manifest_sha256"] == SOURCE_MANIFEST_SHA and
+            plan["ledger_sha256"] == LEDGER_SHA, "invalid_plan_scope")
+    fields = plan["fields"]
+    require(isinstance(fields, list) and fields and fields == [f for f in FIELDS if f in fields],
+            "invalid_experiment_fields")
+    items = plan["documents"]
+    require(isinstance(items, list) and len(items) == len(docs) == 8, "invalid_experiment_count")
+    for item, doc in zip(items, docs):
+        require(isinstance(item, dict) and set(item) == DOC_KEYS and item["split"] == doc["split"] == "train"
+                and item["id"] == doc["id"] and item["pdf_sha256"] == doc["sha256"] and
+                fingerprint(item["source_checkpoint_sha256"]), "unverified_train_document")
+    require(len({d["source_checkpoint_sha256"] for d in items}) == 8, "duplicate_source_checkpoint")
+    return plan
+
+
+def value_at(extraction, field):
+    parent, key = field.split(".")
+    return extraction[parent][key]
+
+
+def verify_generation(generation, *, positive):
+    require(isinstance(generation, dict) and set(generation) == set(COUNTERS), "invalid_generation_record")
+    generation_delta(dict.fromkeys(COUNTERS, 0), generation, COUNTERS, settled=True)
+    if positive:
+        require(all(generation[key] > 0 for key in ("calls", "prompt_tokens", "generated_tokens", "generation_s")),
+                "missing_native_generation")
+
+
+def check_printed_evidence(proof, pdf_hash, field, value_hash):
+    require(isinstance(proof, dict) and proof.get("pdf_sha256") == pdf_hash and proof.get("field") == field
+            and proof.get("value_sha256") == value_hash and type(proof.get("page")) is int and proof["page"] > 0
+            and isinstance(proof.get("literal"), str) and proof["literal"].strip(), "missing_printed_provenance")
+    require(digest(canonical(proof.get("value"))) == value_hash, "unbound_printed_value")
+    require(proof.get("corroboration") == "crop_exact" and proof.get("source") == "render_ocr" and
+            type(proof.get("line")) is int and proof["line"] > 0 and isinstance(proof.get("context"), str)
+            and proof["context"].strip() and isinstance(proof.get("crop_literal"), str) and proof["crop_literal"].strip(),
+            "unverified_printed_crop")
+    from render_export import MAX_SIDE
+    boxes = proof.get("crop_boxes")
+    require(fingerprint(proof.get("capture_sha256")) and isinstance(boxes, list) and
+            1 <= len(boxes) <= 2 and proof.get("crop_box") == boxes[0], "invalid_capture_binding")
+    for box in boxes:
+        require(isinstance(box, list) and len(box) == 4 and all(type(v) is int for v in box) and
+                min(box[:2]) >= 0 and min(box[2:]) > 0 and box[0] + box[2] <= MAX_SIDE and
+                box[1] + box[3] <= MAX_SIDE, "invalid_printed_crop_box")
+    require(len({tuple(box) for box in boxes}) == len(boxes), "duplicate_crop_box")
+    return proof["capture_sha256"]
+
+
+def verify_row(row, item, original, fields, ledger, *, capture_hash=None):
+    require(set(row) == ROW_KEYS and all(row[k] == v for k, v in item.items()) and row["status"] == "accepted",
+            "immutable_row_identity_mismatch")
+    extraction = row["extraction"]
+    require(validate_extraction(extraction) == extraction, "invalid_challenger_extraction")
+    reconstructed = deepcopy(original)
+    reviews = row["field_review"]
+    require(isinstance(reviews, dict) and set(reviews) == set(FIELDS), "unexpected_field_review")
+    field_totals = dict.fromkeys(COUNTERS, 0)
+    for field in FIELDS:
+        prior, value = value_at(original, field), value_at(extraction, field)
+        parent, key = field.split(".")
+        reconstructed[parent][key] = value
+        review = reviews[field]
+        require(isinstance(review, dict) and review.get("prior_sha256") == digest(canonical(prior)) and
+                review.get("value_sha256") == digest(canonical(value)) and
+                type(review.get("candidate_count")) is int and review["candidate_count"] >= 0 and
+                type(review.get("model_calls")) is int and review["model_calls"] >= 0, "invalid_field_receipt")
+        if field not in fields:
+            require(review.get("status") == "retained" and review.get("verdict") == "outside_scope"
+                    and review["model_calls"] == 0 and review["candidate_count"] == 0, "out_of_scope_field_change")
+        if review["model_calls"] > 0:
+            verify_generation(review.get("generation"), positive=True)
+            require(review["generation"]["calls"] == review["model_calls"], "incorrect_field_counters")
+            for key in COUNTERS:
+                field_totals[key] += review["generation"][key]
+        if review.get("status") == "selected":
+            require(review["candidate_count"] > 0 and review["model_calls"] >= 2 and prior is None and value is not None,
+                    "unsupported_field_replacement")
+            receipt_hash = check_printed_evidence(review.get("evidence"), item["pdf_sha256"], field,
+                                                  digest(canonical(value)))
+            require(capture_hash is None or receipt_hash == capture_hash, "inconsistent_document_capture")
+            capture_hash = receipt_hash
+        elif review.get("status") == "retained":
+            require(prior == value and (field not in fields or prior is not None) and review["model_calls"] == 0 and
+                    review.get("evidence") is None, "changed_retained_value")
+        elif review.get("status") == "abstained":
+            require(value is None and prior is None and review["model_calls"] > 0 and
+                    review.get("evidence") is None, "unverified_abstention")
+        else:
+            raise ValueError("unrecognized_field_receipt")
+    require(canonical(extraction) == canonical(reconstructed), "unapproved_extraction_change")
+    flags_hash = digest(canonical(ledger.flags(extraction)))
+    decision = row["decision"]
+    require(row["disposition"] in DECISIONS and row["flags_sha256"] == flags_hash and
+            isinstance(decision, dict) and set(decision) == {"method", "model", "revision", "extraction_sha256",
+            "flags_sha256", "disposition_sha256", "generation"} and
+            decision["method"] == "fresh_native_ledger_disposition" and decision["model"] == MODEL_ID and
+            decision["revision"] == REVISION and decision["extraction_sha256"] == digest(canonical(extraction)) and
+            decision["flags_sha256"] == flags_hash and decision["disposition_sha256"] == digest(canonical(row["disposition"])),
+            "unverified_fresh_decision")
+    verify_generation(row["generation"], positive=True)
+    verify_generation(decision["generation"], positive=True)
+    for key in COUNTERS:
+        expected = field_totals[key] + decision["generation"][key]
+        actual = row["generation"][key]
+        require(isclose(actual, expected, rel_tol=1e-10, abs_tol=1e-8) if key == "generation_s"
+                else actual == expected, "cross_stage_counter_mismatch")
+
+
+def predict_one(item, baseline, pdf, scratch, fields, ledger, model):
+    from adjudicate import adjudicate_fields
+    from render_export import render_evidence
+
+    capture = render_evidence(pdf, scratch)
+    require(capture.get("pdf_sha256") == item["pdf_sha256"], "wrong_rendered_pdf")
+    start = counters(model.native)
+    extraction, field_review = adjudicate_fields(model.native, deepcopy(baseline), capture, fields=tuple(fields))
+    require(validate_extraction(extraction) == extraction, "challenger_schema_invalid")
+    flags = ledger.flags(extraction)
+    before_decision = counters(model.native)
+    model.history.clear()
+    outcome = model.decide(extraction, flags)
+    settled = not model.client.request_gate.poisoned
+    require(settled and outcome in DECISIONS, "unsettled_or_invalid_decision")
+    after = counters(model.native)
+    flags_hash = digest(canonical(flags))
+    decision = {"method": "fresh_native_ledger_disposition", "model": MODEL_ID, "revision": REVISION,
+                "extraction_sha256": digest(canonical(extraction)), "flags_sha256": flags_hash,
+                "disposition_sha256": digest(canonical(outcome)),
+                "generation": generation_delta(before_decision, after, COUNTERS, settled=True)}
+    row = {**item, "status": "accepted", "extraction": extraction, "disposition": outcome,
+           "flags_sha256": flags_hash, "decision": decision, "field_review": field_review,
+           "generation": generation_delta(start, after, COUNTERS, settled=True)}
+    verify_row(row, item, baseline, fields, ledger, capture_hash=digest(canonical(capture)))
+    return row
+
+
+def source_digest(directory):
+    modules = sorted(p for p in directory.glob("*.py") if not p.name.startswith("test_"))
+    require({p.name for p in modules} == {"adjudicate.py", "combined_run.py", "geometry_roles.py",
+            "printed_candidates.py", "render_export.py"}, "incorrect_inference_source_inventory")
+    require(all(not p.is_symlink() and p.is_file() for p in modules), "invalid_inference_source")
+    return digest(canonical({p.name: digest(p.read_bytes()) for p in modules}))
+
+
+def load_inputs(container, plan, docs, work):
+    ledger_file = work / "ledger.sqlite"
+    checked_file(container.get_blob_client(RUN_ROOT + "/inputs/ledger.sqlite"), ledger_file, LEDGER_SHA, 64 << 20)
+    ledger = Ledger(ledger_file)
+    inputs = []
+    for index, (item, doc) in enumerate(zip(plan["documents"], docs)):
+        stem = doc["id"]
+        raw = read_verified(container, RUN_ROOT + "/rows/train/" + stem + ".json", item["source_checkpoint_sha256"])
+        baseline = original_checkpoint(raw, doc, item["source_checkpoint_sha256"])
+        directory = work / f"document-{index}"
+        directory.mkdir()
+        pdf = directory / "input.pdf"
+        checked_file(container.get_blob_client(RUN_ROOT + "/inputs/train/" + stem + ".pdf"), pdf,
+                     item["pdf_sha256"], MAX_PDF_BYTES, doc["size"])
+        inputs.append((item, baseline, pdf, directory))
+    return ledger, inputs
+
+
+def predict_pending(container, pending, ledger, fields, work, save):
+    with ExitStack() as cleanup:
+        native = fresh_snapshot(container, work, cleanup)
+        with make_batch_server(native) as server:
+            thread = Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                model = RecoveringApertus(BatchApertus(server, MODEL_ID), native)
+                for item, baseline, pdf, folder in pending:
+                    row = predict_one(item, baseline, pdf, folder, fields, ledger, model)
+                    save(row)
+            finally:
+                if not server.request_gate.poisoned:
+                    server.shutdown()
+                    thread.join()
+
+
+def freeze(container, plan_sha, image, runtime_hash, work):
+    require(fingerprint(plan_sha) and isinstance(image, str) and re.fullmatch(r"sha256:[0-9a-f]{64}", image),
+            "invalid_operator_binding")
+    prefix = RUN_ROOT + "/combined-extraction-v1/" + plan_sha
+    manifest = read_verified(container, RUN_ROOT + "/manifest.json", SOURCE_MANIFEST_SHA)
+    docs = original_sources(manifest)
+    raw = read_verified(container, prefix + "/inputs/plan.json", plan_sha)
+    plan = validate_plan(raw, plan_sha, docs, runtime_hash)
+    fields = plan["fields"]
+    ledger, inputs = load_inputs(container, plan, docs, work)
+    common = {"version": 1, "phase": PHASE, "plan_sha256": plan_sha, "source_sha256": runtime_hash,
+              "worker_image": image, "model": MODEL_ID, "revision": REVISION, "ledger_sha256": LEDGER_SHA}
+    final_key = prefix + "/outputs/predictions.json"
+    try:
+        frozen, _ = bytes_from_blob(container.get_blob_client(final_key), 8 * JSON_LIMIT)
+    except ResourceNotFoundError:
+        frozen = None
+    if frozen is not None:
+        result = decode(frozen)
+        require(isinstance(result, dict) and set(result) == set(common) | {"documents"} and
+                all(result[k] == v for k, v in common.items()) and canonical(result) == frozen and
+                isinstance(result["documents"], list) and len(result["documents"]) == 8, "wrong_final_binding")
+        for row, (item, baseline, _, _) in zip(result["documents"], inputs):
+            verify_row(row, item, baseline, fields, ledger)
+        return digest(frozen)
+    # Completed records are private, immutable and scoped to this exact runtime as well as the plan.
+    row_root = prefix + "/outputs/rows/" + image.split(":", 1)[1] + "/"
+    finished, pending = {}, []
+
+    def save(row):
+        record = canonical({**common, "document": row})
+        immutable(container, row_root + row["id"] + ".json", record)
+        finished[row["id"]] = row
+
+    for item, baseline, pdf, folder in inputs:
+        blob = container.get_blob_client(row_root + item["id"] + ".json")
+        try:
+            raw, _ = bytes_from_blob(blob, JSON_LIMIT)
+        except ResourceNotFoundError:
+            pending.append((item, baseline, pdf, folder))
+            continue
+        existing = decode(raw)
+        require(isinstance(existing, dict) and set(existing) == set(common) | {"document"} and
+                all(existing[k] == v for k, v in common.items()) and canonical(existing) == raw,
+                "wrong_resume_binding")
+        verify_row(existing["document"], item, baseline, fields, ledger)
+        finished[item["id"]] = existing["document"]
+    if pending:
+        predict_pending(container, pending, ledger, fields, work, save)
+    require(len(finished) == 8, "partial_prediction_set")
+    rows = [finished[item["id"]] for item in plan["documents"]]
+    frozen = canonical({**common, "documents": rows})
+    immutable(container, final_key, frozen)
+    return digest(frozen)
+
+
+def main():
+    os.umask(0o077)
+    try:
+        require(os.environ["STORAGE_ACCOUNT"] == ACCOUNT and os.environ["BLOB_CONTAINER"] == CONTAINER and
+                os.environ["MODEL_PREFIX"] == MODEL_PREFIX, "wrong_storage_scope")
+        identity = os.environ["AZURE_CLIENT_ID"]
+        require(str(UUID(identity)) == identity, "invalid_managed_identity")
+        runtime_hash = source_digest(Path(__file__).resolve(strict=True).parent)
+        with ManagedIdentityCredential(client_id=identity) as credential, ContainerClient(
+            f"https://{ACCOUNT}.blob.core.windows.net", CONTAINER, credential=credential,
+            max_chunk_get_size=16 << 20,
+        ) as container, TemporaryDirectory() as scratch, open(os.devnull, "w") as quiet:
+            with redirect_stderr(quiet), redirect_stdout(quiet):
+                result = freeze(container, os.environ["FOSTER_COMBINED_PLAN_SHA256"],
+                                os.environ["FOSTER_COMBINED_IMAGE_SHA256"], runtime_hash, Path(scratch))
+        print("frozen_predictions", 8, result, flush=True)
+    except BatchTransportError as error:
+        print("combined_transport_failed", error.kind, "settled" if error.settled else "unresolved", flush=True)
+        if not error.settled:
+            os._exit(75)
+        return 1
+    except Exception as error:
+        print("combined_run_failed", type(error).__name__, flush=True)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

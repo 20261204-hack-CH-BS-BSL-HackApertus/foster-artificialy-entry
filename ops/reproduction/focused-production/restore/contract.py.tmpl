@@ -1,0 +1,264 @@
+"""Private tournament run identities and admission for the registered focused method."""
+from datetime import datetime, timezone
+import hashlib
+import json
+import re
+
+HEX = re.compile(r"[0-9a-f]{64}")
+DOC = re.compile(r"doc-[0-9a-f]{12}")
+UTC = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
+PHASE = "focused_candidate"
+RECOVERY_PHASE = "focused_candidate_recovery"
+ACCOUNT = "@@FOSTER_PRIVATE_ACCOUNT@@"
+CONTAINER = "@@FOSTER_PRIVATE_CONTAINER@@"
+REGISTRY = "@@FOSTER_PRIVATE_REGISTRY@@"
+OUTPUT = "foster/competition/@@FOSTER_PRIVATE_OUTPUT@@/focused-exploratory-v1"
+SOURCE = {PHASE: "foster/competition/@@FOSTER_PRIVATE_SOURCE@@"}
+MANIFEST = {PHASE: "f71337ec2913c6b11e76acf48daf60a7e37c3d1ebde67814a0af63017c0ddf2f"}
+LEDGER = "da085e7e634b5e34a338ff47800265d7730214bf35da7ac1c90f0e8a9cd8f41c"
+BASE = REGISTRY + "/workbench/competition-recovery@sha256:99c0064102e14e64a0b996b09fa2d05d3c727d3223980ab68bc745b1a5db99d6"
+IMAGE = REGISTRY + "/workbench/competition-combined-extraction@sha256:cff8889fef6986a96ed040b6efafd3baf8fcd5f6d63573221637d98e25c4b85c"
+NATIVE = "swiss-ai/Apertus-v1.5-8B"
+REVISION = "1519de0ae7f3d114879291810a58259966f64c99"
+SNAPSHOT = "267c7c5bc55ea0b30c6f2148bf0a8c172143524ee112d8cec6fa9ebbb59705e4"
+PROTOCOL = "0a84dbec4e7273cade791379e8e89a7bd6651156c59828d76c2a557a25b45bb9"
+FIELDS = ("issuer.uid", "payment.iban")
+ITEM = {"id", "split", "pdf_sha256", "source_checkpoint_sha256"}
+COUNT, SHARDS = 208, 18
+FIRST_START_BY = "2026-12-05T11:10:00Z"
+FINISH_TARGET = "2026-12-05T13:30:00Z"
+HEDGE_REASON = "parallel_baseline_hedge"
+HEDGE_NOT_BEFORE = "2026-12-05T09:30:00Z"
+HEDGE_PREDECISION = "3332e7f54d34d9d76ae41ec98291be339b312712b86d53a79696cf63bb0a0833"
+HEDGE_PROTOCOL37 = "ece19d584578b42a6f3ffee0e977fe724679aa3ef4c640d4fa52b9806f604b3b"
+LOCKED = {
+    "preregistration_sha256": "34572caff3488e0fea14213c1d1b873bcd4feaa5f0e539f7001c335112164871",
+    "engineering_sha256": "d6e4c889aaf0b5556185952ab20d581af6bf8760330c366fe4b85cf307bb7a3b",
+    "runtime_source_sha256": "f8868980172fea3867c943e221a28251f713bca2a648516bcfdd2340e2eac05f",
+    "frozen_baseline_sha256": "c552f62ddd0062811d9f7b999bd56012d880b6993c1fdc79735ce57ec6cafb2b",
+    "first_candidate_relay_sha256": "f8a492c2f47242de2ac5f0f14aa0c79feed979c27b7de46cd8862e34a6410d17",
+    "primary_relay_receipt_sha256": "aee54fbb3b21b910268b9be39754758918d48643880a8e5292703f0ffec70aff",
+    "protocol_sha256": PROTOCOL,
+    "confirmation_sha256": "c656401d5edfccd842fcdcafdfae7bb09488870f36a257d7d511f30b9070559a",
+    "frozen_panel_sha256": "92e0032b140bfd18c1f1feee74c7b0c843a6c335c7a3971646c7c367a8bd3b51",
+    "confirmation_receipt_sha256": "86981cfeee6cbf492f8e801a40aef8ea3533d3994ec629e888f4d1a7f995a705",
+    "checkpoint_set_sha256": "8ba7b4a6000abd8952e3f4898de1106d7c9bff2dc64629de3e4f08370b573844",
+    "etag_manifest_sha256": "ac6e75e5f5a0d0143c404ea860f542265989c472655a17b7d28d8ca8c7e85b78",
+}
+BOUND = {*LOCKED, "worker_sha256", "bootstrap_sha256", "qa_receipt_sha256", "qualification_sha256", "control_sha256"}
+
+
+def require(condition, code):
+    if not condition:
+        raise ValueError(code)
+
+
+def digest(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def canon(obj):
+    return json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+
+
+def unique(pairs):
+    obj = dict(pairs)
+    require(len(obj) == len(pairs), "duplicate_json_key")
+    return obj
+
+
+def parse(raw):
+    def refuse(_):
+        raise ValueError("invalid_json_constant")
+    return json.loads(raw, object_pairs_hook=unique, parse_constant=refuse)
+
+
+def sha(value):
+    return type(value) is str and HEX.fullmatch(value) is not None
+
+
+def strong_etag(value):
+    match = re.fullmatch(r'(?:"(0x[0-9a-fA-F]{1,64})"|(0x[0-9a-fA-F]{1,64}))', value) if type(value) is str else None
+    require(match is not None, "invalid_strong_etag")
+    return '"' + (match[1] or match[2]) + '"'
+
+
+def etag_map(raw, plan):
+    require(digest(raw) == plan["bindings"]["etag_manifest_sha256"], "original_etag_map_changed")
+    mapped = parse(raw)
+    expected = {d["split"] + "/" + d["id"] + ".json" for d in plan["documents"]}
+    require(type(mapped) is dict and set(mapped) == expected and
+            json.dumps(mapped, sort_keys=True).encode() == raw, "invalid_original_etag_map")
+    return {k: strong_etag(v) for k, v in mapped.items()}
+
+
+def binding(phase, receipt):
+    require(phase == PHASE and type(receipt) is dict and set(receipt) == BOUND and
+            all(sha(value) for value in receipt.values()) and all(receipt[k] == v for k, v in LOCKED.items()),
+            "invalid_release_binding")
+
+
+def plan_check(plan, phase, manifest_raw):
+    keys = {"version", "phase", "manifest_sha256", "ledger_sha256", "image", "fields", "bindings", "shards", "documents"}
+    require(type(plan) is dict and set(plan) == keys and type(plan["version"]) is int and plan["version"] == 1 and
+            plan["phase"] == phase == PHASE and digest(manifest_raw) == MANIFEST[phase] == plan["manifest_sha256"] and
+            plan["ledger_sha256"] == LEDGER and type(plan["shards"]) is int and plan["shards"] == SHARDS and
+            plan["image"] == IMAGE and plan["fields"] == list(FIELDS), "invalid_plan_scope")
+    binding(phase, plan["bindings"])
+    manifest = parse(manifest_raw)
+    require(manifest["ledger_sha256"] == LEDGER and type(manifest["version"]) is int and manifest["version"] == 1,
+            "wrong_manifest")
+    items, docs = plan["documents"], manifest["documents"]
+    require(type(items) is list and type(docs) is list and len(items) == len(docs) == COUNT, "wrong_document_count")
+    seen = set()
+    for item, doc in zip(items, docs):
+        require(type(item) is dict and set(item) == ITEM and type(doc) is dict and
+                set(doc) == {"id", "split", "sha256", "size"} and type(item["id"]) is str and
+                item["id"] == doc["id"] and DOC.fullmatch(item["id"]) and doc["id"] not in seen and
+                item["split"] == doc["split"] and doc["split"] in {"test", "train"} and
+                sha(item["source_checkpoint_sha256"]) and sha(doc["sha256"]) and
+                item["pdf_sha256"] == doc["sha256"] and type(doc["size"]) is int and 0 < doc["size"] <= 32 << 20,
+                "misordered_or_invalid_document")
+        seen.add(doc["id"])
+    require(len({x["source_checkpoint_sha256"] for x in items}) == COUNT and
+            sum(x["split"] == "train" for x in items) == 8, "wrong_cohort")
+    ordered = [[d["split"], d["id"], d["source_checkpoint_sha256"]] for d in items]
+    require(digest(canon(ordered)) == plan["bindings"]["checkpoint_set_sha256"], "different_original_checkpoint_set")
+    return docs
+
+
+def release_check(release, plan, plan_sha):
+    require(sha(plan_sha) and digest(canon(plan)) == plan_sha and type(release) is dict, "invalid_plan_digest")
+    expected = {"version": 1, "phase": PHASE, "plan_sha256": plan_sha, "image": IMAGE, "azure_build": "dtaq",
+                "shards": SHARDS, "count": COUNT, "output_prefix": OUTPUT, **plan["bindings"]}
+    require(canon(release) == canon(expected), "release_plan_mismatch")
+
+
+def verify_authorization(auth, release_sha, qualification_sha):
+    required = {"version", "action", "owner", "phase", "reason", "release_sha256", "qualification_sha256", "issued_utc",
+                "first_start_by_utc", "finish_target_utc", "maximum_t4", "attempts_per_shard"}
+    hedge = type(auth) is dict and auth.get("reason") == HEDGE_REASON
+    if hedge:
+        required.add("allocation_decision_sha256")
+    require(type(auth) is dict and set(auth) == required and
+            auth["reason"] in ("no_stronger_method", "alternative_37_infeasible", HEDGE_REASON) and
+            sha(release_sha) and sha(qualification_sha) and type(auth["issued_utc"]) is str and
+            UTC.fullmatch(auth["issued_utc"]), "invalid_owner_authorization")
+    expected = {"version": 1, "action": "start_tournament_exploratory_focused_208", "owner": "/root/challenge/worker",
+                "phase": PHASE, "reason": auth["reason"], "release_sha256": release_sha,
+                "qualification_sha256": qualification_sha, "issued_utc": auth["issued_utc"],
+                "first_start_by_utc": FIRST_START_BY, "finish_target_utc": FINISH_TARGET,
+                "maximum_t4": 2, "attempts_per_shard": 1}
+    if hedge:
+        require(sha(auth["allocation_decision_sha256"]) and HEDGE_NOT_BEFORE <= auth["issued_utc"],
+                "invalid_hedge_authorization")
+        expected["allocation_decision_sha256"] = auth["allocation_decision_sha256"]
+    require(canon(auth) == canon(expected), "different_owner_authorization")
+    issued = datetime.strptime(auth["issued_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    require(issued <= datetime.now(timezone.utc) and issued.date().isoformat() == "2026-12-05" and
+            auth["issued_utc"] <= FIRST_START_BY, "owner_issue_time_invalid")
+
+
+def verify_allocation_decision(doc, release_sha, qualification_sha, issued_utc):
+    fixed = {"version": 1, "action": "allocate_one_focused_t4_alongside_open_37", "owner": "/root/challenge/worker",
+             "phase": PHASE, "release_sha256": release_sha, "qualification_sha256": qualification_sha,
+             "predecision_sha256": HEDGE_PREDECISION, "protocol37_sha256": HEDGE_PROTOCOL37,
+             "risk": "measured_tail_or_recovery_could_crowd_deadline", "focused_t4_cap": 1, "reserved_37_t4": 1,
+             "maximum_t4": 2, "publication_authorized": False}
+    fields = {"assessed_utc", "evidence_sha256", "panel37_status", "remaining_seconds", "projected_sequential_seconds"}
+    require(sha(release_sha) and sha(qualification_sha) and type(doc) is dict and set(doc) == set(fixed) | fields and
+            canon({k: doc[k] for k in fixed}) == canon(fixed) and sha(doc["evidence_sha256"]) and
+            doc["panel37_status"] in ("running", "awaiting_official_score") and
+            type(doc["projected_sequential_seconds"]) is int and doc["projected_sequential_seconds"] > 0 and
+            type(doc["remaining_seconds"]) is int, "invalid_allocation_decision")
+    assessed = doc["assessed_utc"]
+    require(type(assessed) is str and UTC.fullmatch(assessed) and type(issued_utc) is str and UTC.fullmatch(issued_utc),
+            "invalid_allocation_time")
+    assessment, issued = utc_time(assessed), utc_time(issued_utc)
+    require(utc_time(HEDGE_NOT_BEFORE) <= assessment <= issued <= utc_time(FIRST_START_BY) and
+            doc["remaining_seconds"] == int((utc_time(FINISH_TARGET) - assessment).total_seconds()),
+            "invalid_allocation_time")
+
+
+def utc_time(value):
+    require(type(value) is str and re.fullmatch(
+        r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,7})?(?:Z|[+-][0-9]{2}:[0-9]{2})", value),
+        "invalid_recovery_timestamp")
+    return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(timezone.utc)
+
+
+def utc_ticks(value):
+    instant = utc_time(value)
+    elapsed = instant - datetime(1970, 1, 1, tzinfo=timezone.utc)
+    seven = re.search(r"\.[0-9]{6}([0-9])(?:Z|[+-])", value)
+    micros = (elapsed.days * 86400 + elapsed.seconds) * 1000000 + elapsed.microseconds
+    return micros * 10 + (int(seven[1]) if seven else 0)
+
+
+def recovery_check(recovery, plan, plan_sha, release_sha, auth_sha, shard):
+    fixed = {"version": 1, "phase": RECOVERY_PHASE, "attempt": 1, "shard": shard, "release_sha256": release_sha,
+             "authorization_sha256": auth_sha, "plan_sha256": plan_sha, "worker_sha256": plan["bindings"]["worker_sha256"],
+             "image": IMAGE}
+    require(type(shard) is int and 0 <= shard < SHARDS and plan["phase"] == PHASE and
+            all(sha(v) for v in (plan_sha, release_sha, auth_sha)) and
+            type(recovery) is dict and set(recovery) == set(fixed) | {"original", "retained", "missing"} and
+            canon({k: recovery[k] for k in fixed}) == canon(fixed), "recovery_scope_mismatch")
+    original = recovery["original"]
+    require(type(original) is dict and set(original) == {"execution", "status", "started_utc", "finished_utc"} and
+            type(original["execution"]) is str and re.fullmatch(r"@@FOSTER_PRIVATE_JOB_NAME@@-[a-z0-9]{1,48}", original["execution"]) and
+            original["status"] in {"Failed", "Stopped", "Canceled", "Cancelled", "TimedOut", "Aborted"},
+            "original_shard_not_terminal_failed")
+    start, finish = utc_ticks(original["started_utc"]), utc_ticks(original["finished_utc"])
+    require(start <= finish <= utc_ticks(datetime.now(timezone.utc).isoformat()), "original_execution_window_unverified")
+    require(type(recovery["retained"]) is list and type(recovery["missing"]) is list and
+            recovery["retained"] and recovery["missing"], "recovery_requires_partial_shard")
+    retained = {}
+    expected = set(range(shard, len(plan["documents"]), SHARDS))
+    for saved in recovery["retained"]:
+        require(type(saved) is dict and set(saved) == {"ordinal", "checkpoint_sha256", "etag", "created_utc", "written_utc"} and
+                type(saved["ordinal"]) is int and sha(saved["checkpoint_sha256"]) and saved["ordinal"] in expected and
+                saved["ordinal"] not in retained and strong_etag(saved["etag"]) == saved["etag"] and
+                start <= utc_ticks(saved["created_utc"]) == utc_ticks(saved["written_utc"]) <= finish,
+                "invalid_original_survivor")
+        retained[saved["ordinal"]] = saved
+    missing = recovery["missing"]
+    require(all(type(i) is int for i in missing) and sorted(retained) == list(retained) and
+            len({v["checkpoint_sha256"] for v in retained.values()}) == len(retained) and
+            len({v["etag"] for v in retained.values()}) == len(retained) and
+            missing == sorted(expected - set(retained)), "invalid_recovery_partition")
+    return retained, missing
+
+
+def verify_recovery_authorization(auth, recovery_sha, release_sha, auth_sha, shard):
+    fixed = {"version": 1, "action": "resume_missing_focused_shard", "owner": "/root/challenge/worker",
+             "phase": RECOVERY_PHASE, "attempt": 1, "shard": shard, "release_sha256": release_sha,
+             "authorization_sha256": auth_sha, "recovery_sha256": recovery_sha, "finish_by_utc": FINISH_TARGET}
+    require(type(shard) is int and 0 <= shard < SHARDS and all(sha(v) for v in (recovery_sha, release_sha, auth_sha)) and
+            type(auth) is dict and set(auth) == set(fixed) | {"budget_seconds", "issued_utc"} and
+            canon({k: auth[k] for k in fixed}) == canon(fixed) and type(auth["budget_seconds"]) is int and
+            1 <= auth["budget_seconds"] <= 2700 and type(auth["issued_utc"]) is str and
+            UTC.fullmatch(auth["issued_utc"]), "invalid_recovery_authorization")
+    issued = utc_time(auth["issued_utc"])
+    require(issued <= datetime.now(timezone.utc) and issued.date().isoformat() == "2026-12-05" and
+            auth["issued_utc"] < FINISH_TARGET, "recovery_issue_time_invalid")
+
+
+def common(plan, plan_sha, shard, release_sha256, authorization_sha256):
+    require(type(shard) is int and 0 <= shard < SHARDS and plan["shards"] == SHARDS and plan["phase"] == PHASE and
+            all(sha(v) for v in (plan_sha, release_sha256, authorization_sha256)), "invalid_shard_stamp")
+    return {"version": 1, "phase": PHASE, "plan_sha256": plan_sha, "image": plan["image"],
+            "manifest_sha256": plan["manifest_sha256"], "ledger_sha256": LEDGER,
+            "model": NATIVE, "revision": REVISION, "snapshot_manifest_sha256": SNAPSHOT,
+            "worker_sha256": plan["bindings"]["worker_sha256"],
+            "runtime_source_sha256": plan["bindings"]["runtime_source_sha256"], "shard": shard,
+            "release_sha256": release_sha256, "authorization_sha256": authorization_sha256, "attempt": 0}
+
+
+def recovery_stamp(stamp, recovery_sha, recovery_authorization_sha):
+    require(type(stamp.get("attempt")) is int and stamp["attempt"] == 0 and sha(recovery_sha) and
+            sha(recovery_authorization_sha), "invalid_recovery_stamp")
+    return dict(stamp, attempt=1, recovery_sha256=recovery_sha, recovery_authorization_sha256=recovery_authorization_sha)
+
+
+def row_key(item):
+    return "outputs/rows/" + item["split"] + "/" + item["id"] + ".json"

@@ -1,0 +1,104 @@
+{
+  "format": "foster-focused-production-source-v1",
+  "historical_shared_source_commit": "c2b8e45cf57c98f8f097d5ff126eb702b2bf5be65743eca88abf3c1a68d233d9",
+  "native": {
+    "compute_dtype": "float32",
+    "context_tokens": 4096,
+    "device": "Tesla T4",
+    "focused_build": "dtaq",
+    "focused_image_digest": "sha256:cff8889fef6986a96ed040b6efafd3baf8fcd5f6d63573221637d98e25c4b85c",
+    "historical_r8_parent": "sha256:99c0064102e14e64a0b996b09fa2d05d3c727d3223980ab68bc745b1a5db99d6",
+    "quantization": "NF4-double",
+    "repository": "swiss-ai/Apertus-v1.5-8B",
+    "revision": "1519de0ae7f3d114879291810a58259966f64c99",
+    "runtime_source_sha256": "f8868980172fea3867c943e221a28251f713bca2a648516bcfdd2340e2eac05f",
+    "snapshot_manifest_sha256": "267c7c5bc55ea0b30c6f2148bf0a8c172143524ee112d8cec6fa9ebbb59705e4",
+    "static_system_set_sha256": "9505a4d25aaa1b84e22e539616915161eb2a08023641719c08f0608a44149cb0"
+  },
+  "original_checkpoints": {
+    "aggregate_receipt_sha256": "050517da7af81fa6873e80650956b9fea5aebcfe88323de66c2182910da30afa",
+    "producer_history": [
+      {
+        "control": 1,
+        "image_digest": "sha256:0ee9fac3d04d9d5f6c61912497609ff79a6819b05d88e70d6087cea799cc8495",
+        "image_revision": "baseline",
+        "native_build": "dt3r",
+        "test": 22
+      },
+      {
+        "control": 2,
+        "image_digest": "sha256:bd006814109b854615d9355c235bcdd966f811206a467ce8083b2d63da9c0375",
+        "image_revision": "r2",
+        "native_build": "dt56",
+        "test": 43
+      },
+      {
+        "control": 0,
+        "image_digest": "sha256:41d2ed19370cd95862e9df8315212fc4619b72c4e3a838d530bc0fc054676d3b",
+        "image_revision": "r3",
+        "native_build": "dt7h",
+        "test": 21
+      },
+      {
+        "control": 1,
+        "image_digest": "sha256:ac645093567b94b3109909c8021a15ffd4a286d00ca3952b691008fb594056d2",
+        "image_revision": "r4",
+        "native_build": "dt94",
+        "test": 20
+      },
+      {
+        "control": 0,
+        "image_digest": "sha256:69e5ee8824c17b03b95300aef132df41b8d736f3451e1c189974b69c1620343d",
+        "image_revision": "r5",
+        "native_build": "dt98",
+        "test": 21
+      },
+      {
+        "control": 3,
+        "image_digest": "sha256:48608ff302af1e2d546731d6caf9dd25fa12f99614ed8bd9b85203391eb91b33",
+        "image_revision": "r7",
+        "native_build": "dt9a",
+        "test": 47
+      },
+      {
+        "control": 1,
+        "image_digest": "sha256:99c0064102e14e64a0b996b09fa2d05d3c727d3223980ab68bc745b1a5db99d6",
+        "image_revision": "r8",
+        "native_build": "dt9f",
+        "test": 26
+      }
+    ],
+    "reconstruction_csv_sha256": "f8a492c2f47242de2ac5f0f14aa0c79feed979c27b7de46cd8862e34a6410d17"
+  },
+  "previous_replay_source_commit": "adc8b68aa80da4c93bf6a864a43589bebc7c0ee32b44cc5a68a15cc350d03067",
+  "production": {
+    "bootstrap_sha256": "fa75181d0bea956bc73f8bc4633a43d9c416cf21ef526da4e1114598c3f17c57",
+    "checkpoint_set_sha256": "8ba7b4a6000abd8952e3f4898de1106d7c9bff2dc64629de3e4f08370b573844",
+    "control_sha256": "e29cdf344ac1e66a9fb746f0fd2fa9a5a4e7761376b81064bfc9e30bf6aab215",
+    "etag_manifest_sha256": "ac6e75e5f5a0d0143c404ea860f542265989c472655a17b7d28d8ca8c7e85b78",
+    "fields": [
+      "issuer.uid",
+      "payment.iban"
+    ],
+    "frozen_baseline_sha256": "c552f62ddd0062811d9f7b999bd56012d880b6993c1fdc79735ce57ec6cafb2b",
+    "package_sha256": "530c20b71bae7d84369757dbdda46b6d44ab76e9c4da7051b4f38d24d2995df2",
+    "phase": "focused_candidate",
+    "plan_sha256": "367a3f92600a29815baf8dcad6d01a9b68908b830a0a3dd3fb721e0f0ab09a08",
+    "preregistration_sha256": "34572caff3488e0fea14213c1d1b873bcd4feaa5f0e539f7001c335112164871",
+    "protocol_sha256": "0a84dbec4e7273cade791379e8e89a7bd6651156c59828d76c2a557a25b45bb9",
+    "qualification_sha256": "3010265c2cb674b2ca868774c08b051011f1b160c2cc8ffb81e31d3d6cd76990",
+    "records": 208,
+    "release_sha256": "2d390d728ba099d4ba40208bb42d448f7ca63535ae76562f5ad954ebb2ebccbc",
+    "strided_shards": 18,
+    "worker_sha256": "caf89e28349a14bc5aea3b47528a880c3369b3b884f66c084e2a9e946e642dce"
+  },
+  "scope": "Source and configuration for the registered focused candidate",
+  "source_qa": {
+    "build": "dtkg",
+    "native_build_receipt_sha256": "109b83b20abea5ff915d797111258135c924bece050390b6999c401b2441c963",
+    "production_source_lock_sha256": "65a2e552617eac556731adc5a4b85f5d2c136a9ecb98c806d7b109180bb05cce",
+    "receipt_sha256": "5b2c7bc199ca6887fb0d3ce4fe89e8e5c1cff25f18e305dcfa7b5653d91c0212",
+    "status": "Succeeded",
+    "tests": 120
+  }
+}

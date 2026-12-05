@@ -1,0 +1,140 @@
+{
+  "aggregate_evidence_sha256": {
+    "original_oci_layers": "1c7682925682f0e4441f1cffd2d6d58437f10b21905973a3b5bba538c1364298",
+    "original_seal_summary": "050517da7af81fa6873e80650956b9fea5aebcfe88323de66c2182910da30afa",
+    "recovery_oci_layers": "8801752c5b91de25ae488c5be29d30f67296287de45229a81435060f12fd92fc"
+  },
+  "entry_file_sha256": {
+    "offline/adapter.py": "a9fa8f58fffc35a8d2bb4fe878ea94201a363bcf91c84f07c08e0900cc1667c0",
+    "offline/config.py": "0c160299b86f99ee48272737e5cfe4bc3f05f503042341f2b4bc64ebb55e937c",
+    "offline/ledger.py": "b1b7aad33183782e48f96a8a1218beaa508d0d66ff1dffed57dcfe51188a2b44",
+    "offline/pages.py": "db3b13b0a0e2869c413b0324b917d7e221eaa59c22c5e6f9b3249bf6250d3d1d",
+    "offline/supplier_uid.py": "e898599a6920447cd05962f6fe10767fd840bc72d8a480d4d3e5951396f2e1c6",
+    "ops/reproduction/focused-source/evidence/adjudicate.py": "e9ceca05947c734f58961dcafa441ce2233679c949a705864762e617a2197ecd",
+    "ops/reproduction/focused-source/evidence/geometry_roles.py": "a2a68dac86fb4adfee7721473c8c6f202b2fdacb1d846979cbc8997909828bcd",
+    "ops/reproduction/focused-source/evidence/printed_candidates.py": "4af2d437be17553e8d277d479284498e297bd19ea93e6488016ae8c740be3710",
+    "ops/reproduction/focused-source/evidence/render_export.py": "674f2e68d58b5eede14946d9d71d394f85a9ea281ff6f3a156afb4a539d1b32f",
+    "selfhost/checkpoint.json": "267c7c5bc55ea0b30c6f2148bf0a8c172143524ee112d8cec6fa9ebbb59705e4",
+    "service/model.py": "6955a3d817b90b080a720802aa2f219cdcdca496b20818ecad2804874a5d8a41",
+    "worker/batch.py": "8465f9714711e8040ca9b63ea244806816998030569f576de890b6cf44a66603",
+    "worker/batch_transport.py": "6a1cd3aff940f52c798dc0e7cb14b4fffe6dc7ae2735c6707dfb6b2c7d12696d",
+    "worker/date_review.py": "a8e23ef60befffd7f9a8760073b5cd6bee6fe33ee2395595230062242f0d23b1",
+    "worker/recovery.py": "3dc6e1a2cd4c6bead9cea6032cf3404fe0e0ea9e3bc4b4a0a350d58fde296d97"
+  },
+  "focus_image": "sha256:cff8889fef6986a96ed040b6efafd3baf8fcd5f6d63573221637d98e25c4b85c",
+  "focus_source_sha256": "f8868980172fea3867c943e221a28251f713bca2a648516bcfdd2340e2eac05f",
+  "format": "focused-production-prompt-fingerprints-v2",
+  "historical_git": {
+    "file_sha256": {
+      "offline/run.py": "5172952436c6ecb1c871771a5503a893eb3ccbc95a5d266fbe71c7e76a66dbb2",
+      "service/server.py": "6378d6193ae19ed0bfeec49143ecb11881a625ed8bd9420218ba9c676e0a5fd9"
+    },
+    "revision": "c2b8e45cf57c98f8f097d5ff126eb702b2bf5be65743eca88abf3c1a68d233d9"
+  },
+  "model": {
+    "artifacts": [
+      {
+        "file": "chat_template.jinja",
+        "sha256": "d23af2850029e9df88bb017e06e0c14a0462604588f1dbe4f519cdfac3e260e0"
+      },
+      {
+        "file": "config.json",
+        "sha256": "391963f8b992c8445f68123306c8fb4aff1df62ddb5477989efd5cd2d491b686"
+      },
+      {
+        "file": "generation_config.json",
+        "sha256": "9131f56adebe0d591ba8ddc2d18d18edaf762a1ebce6750b24319c86b1d7d6d5"
+      },
+      {
+        "file": "tokenizer.json",
+        "sha256": "1f2f6198ea5789e5a90ec7c5ec5cf0d5242cf5b8de007105537c91d777581582"
+      },
+      {
+        "file": "tokenizer_config.json",
+        "sha256": "43cdc9d1f25c45ae88cd4ee6509ec63a8088a19af1dc7300d13b874a626de871"
+      }
+    ],
+    "checkpoint_files": 14,
+    "context_tokens": 4096,
+    "disposition_recovery_max_new_tokens": 1,
+    "expected_compute_dtype": "float32",
+    "expected_device": "Tesla T4",
+    "manifest_sha256": "267c7c5bc55ea0b30c6f2148bf0a8c172143524ee112d8cec6fa9ebbb59705e4",
+    "primary_disposition_max_tokens": 48,
+    "primary_service_max_tokens": 1024,
+    "quantization": "NF4 double",
+    "repository": "swiss-ai/Apertus-v1.5-8B",
+    "revision": "1519de0ae7f3d114879291810a58259966f64c99",
+    "selection_max_new_tokens": 1,
+    "weight_shards": 6
+  },
+  "oci_file_sha256": {
+    "opt/combined/adjudicate.py": "e9ceca05947c734f58961dcafa441ce2233679c949a705864762e617a2197ecd",
+    "opt/combined/combined_run.py": "42bf263e9e9d5c35755f08e6935f23d3895bae8ee691ba66010b6b8ae9a09426",
+    "opt/combined/geometry_roles.py": "a2a68dac86fb4adfee7721473c8c6f202b2fdacb1d846979cbc8997909828bcd",
+    "opt/combined/printed_candidates.py": "4af2d437be17553e8d277d479284498e297bd19ea93e6488016ae8c740be3710",
+    "opt/combined/render_export.py": "674f2e68d58b5eede14946d9d71d394f85a9ea281ff6f3a156afb4a539d1b32f",
+    "opt/foster/batch.py": "8465f9714711e8040ca9b63ea244806816998030569f576de890b6cf44a66603",
+    "opt/foster/batch_transport.py": "6a1cd3aff940f52c798dc0e7cb14b4fffe6dc7ae2735c6707dfb6b2c7d12696d",
+    "opt/foster/date_review.py": "a8e23ef60befffd7f9a8760073b5cd6bee6fe33ee2395595230062242f0d23b1",
+    "opt/foster/offline/adapter.py": "a9fa8f58fffc35a8d2bb4fe878ea94201a363bcf91c84f07c08e0900cc1667c0",
+    "opt/foster/offline/config.py": "0c160299b86f99ee48272737e5cfe4bc3f05f503042341f2b4bc64ebb55e937c",
+    "opt/foster/offline/ledger.py": "b1b7aad33183782e48f96a8a1218beaa508d0d66ff1dffed57dcfe51188a2b44",
+    "opt/foster/offline/pages.py": "db3b13b0a0e2869c413b0324b917d7e221eaa59c22c5e6f9b3249bf6250d3d1d",
+    "opt/foster/offline/run.py": "5172952436c6ecb1c871771a5503a893eb3ccbc95a5d266fbe71c7e76a66dbb2",
+    "opt/foster/offline/supplier_uid.py": "e898599a6920447cd05962f6fe10767fd840bc72d8a480d4d3e5951396f2e1c6",
+    "opt/foster/recovery.py": "3dc6e1a2cd4c6bead9cea6032cf3404fe0e0ea9e3bc4b4a0a350d58fde296d97",
+    "opt/foster/service/model.py": "6955a3d817b90b080a720802aa2f219cdcdca496b20818ecad2804874a5d8a41",
+    "opt/foster/service/server.py": "6378d6193ae19ed0bfeec49143ecb11881a625ed8bd9420218ba9c676e0a5fd9",
+    "opt/selfhost/checkpoint.json": "267c7c5bc55ea0b30c6f2148bf0a8c172143524ee112d8cec6fa9ebbb59705e4",
+    "opt/selfhost/job.py": "28e418f9d21468ecf7640d57b49750e195d037090fb2abf2d56d410a0fb649cc"
+  },
+  "original_producers": {
+    "baseline": {
+      "image_digest": "sha256:0ee9fac3d04d9d5f6c61912497609ff79a6819b05d88e70d6087cea799cc8495",
+      "test": 22,
+      "train": 1
+    },
+    "r2": {
+      "image_digest": "sha256:bd006814109b854615d9355c235bcdd966f811206a467ce8083b2d63da9c0375",
+      "test": 43,
+      "train": 2
+    },
+    "r3": {
+      "image_digest": "sha256:41d2ed19370cd95862e9df8315212fc4619b72c4e3a838d530bc0fc054676d3b",
+      "test": 21,
+      "train": 0
+    },
+    "r4": {
+      "image_digest": "sha256:ac645093567b94b3109909c8021a15ffd4a286d00ca3952b691008fb594056d2",
+      "test": 20,
+      "train": 1
+    },
+    "r5": {
+      "image_digest": "sha256:69e5ee8824c17b03b95300aef132df41b8d736f3451e1c189974b69c1620343d",
+      "test": 21,
+      "train": 0
+    },
+    "r7": {
+      "image_digest": "sha256:48608ff302af1e2d546731d6caf9dd25fa12f99614ed8bd9b85203391eb91b33",
+      "test": 47,
+      "train": 3
+    },
+    "r8": {
+      "image_digest": "sha256:99c0064102e14e64a0b996b09fa2d05d3c727d3223980ab68bc745b1a5db99d6",
+      "test": 26,
+      "train": 1
+    }
+  },
+  "scope": "Static system messages. The dynamic OCR and ledger payloads belong to individual private invoices. The initial extraction is the common primary request; the seven baseline images bind their conditional recovery logic.",
+  "system_map_sha256": "9505a4d25aaa1b84e22e539616915161eb2a08023641719c08f0608a44149cb0",
+  "system_sha256": {
+    "disposition_recovery": "9c6dd37104ed7eeba472f212fcfd45158fe13fcf52efc51c6145e383dc79c6f5",
+    "final_disposition": "f89913abe656cc04689096ceb3e7e04e97e0f00190763e992a217ac4a319489b",
+    "initial_extraction": "78a6aad8043350d45fcc66d6e7819252df74a68aafc75346628d1ba445d4aca0",
+    "issuer.uid/confirm": "918fd0a6f34771be95a36680f4b1c44652dc86a6047e1f322e7bbe25ef49dcc2",
+    "issuer.uid/select": "4854840aca0b6ffac3a6510cf4e4e612be2ecb950f42dfdac14b0245d0893e99",
+    "payment.iban/confirm": "bc11d01dc1dce33a3bbf3a85fbd71783206c584fc2296cda1bb28ce9fb978784",
+    "payment.iban/select": "e3baadb558b58588841878fb58cfcb77525ed1c81f385994f730ad98e129ad6c"
+  }
+}

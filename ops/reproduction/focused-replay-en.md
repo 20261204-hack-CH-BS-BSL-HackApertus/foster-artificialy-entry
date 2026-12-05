@@ -2,6 +2,8 @@
 
 `replay_focused.py` runs the two-field candidate from the exact accepted original checkpoint for each invoice. It rereads the original PDF, applies the pinned Apertus adjudicator to missing supplier UID and payment IBAN, recomputes the ledger lookup, and asks the native model for a fresh payment decision. Existing values and all other extraction fields come from the original checkpoint. Every accepted replay has a private evidence record with the model’s field and final decision calls.
 
+[Production worker, prompts and CSV packager](focused-production/README-en.md)
+
 ## Files and hardware
 
 Use the team’s private GPU sandbox with Linux/amd64, one NVIDIA Tesla T4, Docker with NVIDIA device access, and an already installed copy of the focused container. Its OCI digest is `sha256:cff8889fef6986a96ed040b6efafd3baf8fcd5f6d63573221637d98e25c4b85c`. The recorded native profile is NF4 double quantization with FP32 compute. The container verifies the model snapshot’s file inventory, lengths and hashes before loading. The initial plan and completion digests should come from the team’s authenticated private receipts.

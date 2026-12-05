@@ -1,0 +1,74 @@
+{
+  "azure_cpu": {
+    "cpu": 2,
+    "finish": "2026-12-05T11:15:18.562000+00:00",
+    "id": "dtmt",
+    "platform": {
+      "architecture": "amd64",
+      "os": "linux",
+      "variant": null
+    },
+    "start": "2026-12-05T11:13:12.492520+00:00",
+    "status": "Succeeded"
+  },
+  "format": "foster-focused-production-source-proof-v1",
+  "image_pushed": false,
+  "native_model_calls": 0,
+  "organizer_documents": 0,
+  "original_oci_restoration": {
+    "archive_members": 2,
+    "archived_zip_bytes": 30169,
+    "manifest": "97b087cb938d1de0010b7df42204fb684b87a02fc4ad9063b766afab6128bb6e",
+    "oci_matches_restored_runner": true,
+    "prompt": {
+      "baseline_producer_revisions_in_original_seal": 7,
+      "checkpoint_manifest_sha256": "267c7c5bc55ea0b30c6f2148bf0a8c172143524ee112d8cec6fa9ebbb59705e4",
+      "historical_git_files_verified": 0,
+      "model_config_sha256": "e76f89f7fbca1b0bc2ef612c7ac779fe3133ad6294d8d34873bd48d3c76b0558",
+      "model_revision": "1519de0ae7f3d114879291810a58259966f64c99",
+      "oci_source_files_verified": 19,
+      "source_files_verified": 15,
+      "static_system_messages": 7,
+      "system_map_sha256": "9505a4d25aaa1b84e22e539616915161eb2a08023641719c08f0608a44149cb0"
+    },
+    "real_restore_negative_checks": 2,
+    "restore": {
+      "__main__.py": "2ab05f8b2ea42e670d48ce9462bbbeb5f8582dbdfa451d320802817202580e84",
+      "bootstrap.py": "fa75181d0bea956bc73f8bc4633a43d9c416cf21ef526da4e1114598c3f17c57",
+      "combined_run.py": "42bf263e9e9d5c35755f08e6935f23d3895bae8ee691ba66010b6b8ae9a09426",
+      "contract.py": "593fff15ce5dc8e04d97adbbefdf7a904ff4575d8a66fc0b1119a7b69242ec4d",
+      "worker.zip": "caf89e28349a14bc5aea3b47528a880c3369b3b884f66c084e2a9e946e642dce"
+    },
+    "tests": {
+      "packaging": 5,
+      "prompt": 2,
+      "restore": 12
+    }
+  },
+  "previous_verification": {
+    "azure_cpu": {
+      "cpu": 2,
+      "finish": "2026-12-05T11:09:50.931961+00:00",
+      "id": "dtms",
+      "platform": {
+        "architecture": "amd64",
+        "os": "linux",
+        "variant": null
+      },
+      "start": "2026-12-05T11:07:39.401134+00:00",
+      "status": "Succeeded"
+    },
+    "private_receipt_sha256": "e2d2cd456bc903814d49b35559b5f3c84849aab15c71dfced63c2b12973f3b00",
+    "source_manifest_sha256": "b742d94d48e09b147d6326964f224089bd56994a393922aff8d67fff928a6217"
+  },
+  "private_receipt_sha256": "b7c04b8de58bdc4590195413de805f15e56765c11728d806cad0f574211bfceb",
+  "separate_offline_git_readback": {
+    "file_sha256": {
+      "offline/run.py": "5172952436c6ecb1c871771a5503a893eb3ccbc95a5d266fbe71c7e76a66dbb2",
+      "service/server.py": "6378d6193ae19ed0bfeec49143ecb11881a625ed8bd9420218ba9c676e0a5fd9"
+    },
+    "revision": "c2b8e45cf57c98f8f097d5ff126eb702b2bf5be65743eca88abf3c1a68d233d9"
+  },
+  "source_manifest_sha256": "97b087cb938d1de0010b7df42204fb684b87a02fc4ad9063b766afab6128bb6e",
+  "sources_checked_against_registry": 31
+}

@@ -1,0 +1,47 @@
+"""Inline ARM launcher. Load a fixed two-file source archive after verifying its pinned bytes."""
+import hashlib
+import os
+from pathlib import Path
+import re
+import runpy
+import tempfile
+import zipfile
+
+from azure.core import MatchConditions
+from azure.identity import ManagedIdentityCredential
+from azure.storage.blob import ContainerClient
+
+
+def main():
+    os.umask(0o077)
+    phase = os.environ["ROLLOUT_PHASE"]
+    sha = os.environ["ROLLOUT_WORKER_SHA256"]
+    if phase not in {"focused_candidate", "focused_candidate_recovery"} or re.fullmatch("[0-9a-f]{64}", sha) is None:
+        raise ValueError("invalid_worker_binding")
+    ns = "foster/competition/@@FOSTER_PRIVATE_OUTPUT@@/focused-exploratory-v1/"
+    with ManagedIdentityCredential(client_id=os.environ["AZURE_CLIENT_ID"]) as cred, ContainerClient(
+        "https://@@FOSTER_PRIVATE_ACCOUNT@@.blob.core.windows.net", "@@FOSTER_PRIVATE_CONTAINER@@", credential=cred
+    ) as storage, tempfile.TemporaryDirectory() as work:
+        blob = storage.get_blob_client(ns + "worker.zip")
+        props = blob.get_blob_properties()
+        if not 0 < props.size <= 262144:
+            raise ValueError("invalid_worker_size")
+        raw = blob.download_blob(etag=props.etag, match_condition=MatchConditions.IfNotModified).readall()
+        if len(raw) != props.size or hashlib.sha256(raw).hexdigest() != sha:
+            raise ValueError("unverified_worker_bytes")
+        archive = Path(work) / "worker.zip"
+        archive.write_bytes(raw)
+        with zipfile.ZipFile(archive) as source:
+            if [e.filename for e in source.infolist()] != ["__main__.py", "contract.py"]:
+                raise ValueError("unapproved_archive_inventory")
+            if any(e.compress_type != zipfile.ZIP_STORED or e.file_size > 131072 for e in source.infolist()):
+                raise ValueError("invalid_worker_member")
+        runpy.run_path(str(archive), run_name="__main__")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as error:
+        print("rollout_bootstrap_failed", type(error).__name__, flush=True)
+        raise SystemExit(1)

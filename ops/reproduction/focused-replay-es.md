@@ -2,6 +2,8 @@
 
 `replay_focused.py` parte del resultado original aceptado de cada factura. Vuelve a leer el PDF, aplica el evaluador Apertus fijado a los identificadores de proveedor e IBAN ausentes, vuelve a consultar el libro contable y obtiene una nueva decisión de pago del modelo nativo. Conserva los demás campos y los identificadores ya presentes. Cada repetición aceptada guarda un registro privado con las comprobaciones de los dos campos y las llamadas al modelo para la decisión final.
 
+[Trabajador de producción, instrucciones y empaquetador del CSV](focused-production/README-es.md)
+
 ## Archivos y equipo
 
 Utilice el entorno GPU privado del equipo con Linux/amd64, una NVIDIA Tesla T4, Docker con acceso al dispositivo y la imagen de la candidatura ya instalada. Su huella OCI es `sha256:cff8889fef6986a96ed040b6efafd3baf8fcd5f6d63573221637d98e25c4b85c`. La ejecución registrada utilizó doble cuantificación NF4 y cálculo FP32. Antes de cargar el modelo, el contenedor comprueba el inventario de archivos, sus tamaños y sus huellas. Obtenga las huellas del plan y de la ejecución terminada a través de los comprobantes privados autenticados del equipo.
