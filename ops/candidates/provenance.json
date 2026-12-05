@@ -1,0 +1,174 @@
+{
+  "format": "foster-portable-candidates-provenance-v1",
+  "fields": {
+    "focused": [
+      "issuer.uid",
+      "payment.iban"
+    ],
+    "lean": [
+      "issuer.uid",
+      "payment.iban",
+      "number",
+      "issued_on"
+    ]
+  },
+  "snapshot": {
+    "model": "swiss-ai/Apertus-v1.5-8B",
+    "revision": "1519de0ae7f3d114879291810a58259966f64c99",
+    "manifest_sha256": "267c7c5bc55ea0b30c6f2148bf0a8c172143524ee112d8cec6fa9ebbb59705e4",
+    "device": "Tesla T4",
+    "quantization": "NF4-double",
+    "compute_dtype": "float32"
+  },
+  "forecast": {
+    "policy": "original-r8",
+    "per_method": "Ledger.flags on the final extraction, followed by a fresh native decision",
+    "registered_lean_two_order_minimum_margin": 0.35
+  },
+  "source": {
+    "normal_pipeline_sha256": "3416e68577c016c34a60b18b04f875d4a5d55e213d7f9925232d3d0e2520ca35",
+    "candidate_source_sha256": {
+      "ops/candidates/collect.py": "c15785245cd034a75f2568ccfcb2467c3905f2ffea64b6d844008c48d42e5a1c",
+      "ops/candidates/decision.py": "8e810fd8d5dc25a92d1647441209a207f25b5f6f525edb939091b16d79fa972a",
+      "ops/candidates/focused/__init__.py": "5619a77afce4aa764c2fa60ee09e30bfbc809fdd83d1f9b05559bb1461bd9af1",
+      "ops/candidates/replay.py": "45d9167ebac30af8f603ac1681459e1ef871719e5e3a3032711699c12f263200",
+      "ops/candidates/run.py": "b5298850f8b5685a99bc586627c71c8371d3e5114923ddd6c2f0243e5522f0e2",
+      "ops/candidates/test_collect.py": "f5c8affd1cf260dfb7ecc12b25d253943452c8411f1c91df5987409b1aed8499",
+      "ops/candidates/test_decision_adapter.py": "edea61041a378f7cbc1a3266e4632b3954a85c583fdbbfb2a726da6f6f6c50de",
+      "ops/candidates/test_replay.py": "0bd26e0322c7df2820d275f8bfd34300d0cf9368349535b32a2297443f147831",
+      "ops/candidates/test_workflow.py": "0521ff89b8902aa4d9d2acc4e16e5992f33440c761bad648c44dacfd2c7f25fe"
+    },
+    "original_and_focused_forensic_reproduction": "../reproduction/",
+    "focused_source_inventory_sha256": "f8868980172fea3867c943e221a28251f713bca2a648516bcfdd2340e2eac05f",
+    "focused_source_commit": "adc8b68aa80da4c93bf6a864a43589bebc7c0ee32b44cc5a68a15cc350d03067",
+    "focused_production_commit": "631b9468bd4fd56b058c1e661c231f1a29150bedecb3abe4f09a7a9551e316db"
+  },
+  "original_official": {
+    "test_rows": 200,
+    "csv_sha256": "f8a492c2f47242de2ac5f0f14aa0c79feed979c27b7de46cd8862e34a6410d17",
+    "public_score": 0.32604
+  },
+  "previously_examined_training_pdfs": {
+    "documents": 8,
+    "focused_fresh_decisions": {
+      "weighted_extraction": 0.6625,
+      "balanced_accuracy": 0.5,
+      "product": 0.33125,
+      "false_approvals": 0,
+      "false_holds": 4
+    },
+    "four_field_projection_with_original_dispositions": {
+      "weighted_extraction": 0.6817307692307693,
+      "balanced_accuracy": 0.5,
+      "product": 0.3408653846153846,
+      "reused_lean_forwards": 32,
+      "reused_prompt_tokens": 26580
+    },
+    "paired_evidence_sha256": "e1e1ec5b1f676c2f17de21f354e4ba651a55919c08a01f74f0e5c78213efc6c4",
+    "historical_evaluation_documents_overlapping": 4,
+    "additional_training_suppliers_overlapping": 2
+  },
+  "azure_cpu_normal_workflow": {
+    "run": "dtkf",
+    "status": "Succeeded",
+    "platform": "linux/amd64",
+    "cpu": 2,
+    "start_utc": "2026-12-05T08:53:06.801124+00:00",
+    "end_utc": "2026-12-05T08:55:14.237640+00:00",
+    "test_seconds": 11.649,
+    "tests_passed": 5,
+    "test_counts": {
+      "test_collect.py": 3,
+      "test_decision_adapter.py": 1,
+      "test_workflow.py": 1
+    },
+    "fictional_pdf_and_ledger": {
+      "branches": 2,
+      "distinct_recomputed_paid_before_issue_flags": 2,
+      "fictional_ledger_snapshots": 1,
+      "fictional_pdfs": 1,
+      "focused_test_double_choices": 8,
+      "lean_test_double_ballots": 4,
+      "native_model_calls": 0,
+      "real_qr_decodes": 0,
+      "release_mode_rejected_fixture_runtime": true,
+      "rollback_fields_verified": 4,
+      "rollback_test_double_generations": 1,
+      "separate_decision_test_double_generations": 2,
+      "verified_focused_fields": 2,
+      "verified_lean_fields": 4
+    },
+    "structural_collection": {
+      "exact_organizer_order": true,
+      "methods": 2,
+      "rejected_in_release_mode": true,
+      "synthetic_rows": 200
+    },
+    "source_map_sha256": "759df2b2b22a5c21ccd16be334c21c09daa524fbc4fce819c82f4841e33c6043",
+    "verified_source_files": 43,
+    "receipt_sha256": "259ea57d1ce91b4d4e3a0487bd51f2f34ba4b2eb75d8366a113896e7c4b2c0f6",
+    "azure_log_sha256": "a244fd4525509dbc681861ceef53de0f87c1b1d379fb60c3785f4cc8be2ad71c",
+    "pushed_images": 0
+  },
+  "azure_cpu_archive_replay": {
+    "run": "dtkk",
+    "status": "Succeeded",
+    "platform": "linux/amd64",
+    "cpu": 2,
+    "start_utc": "2026-12-05T09:01:13.920421+00:00",
+    "end_utc": "2026-12-05T09:03:12.743397+00:00",
+    "test_seconds": 0.529,
+    "tests_passed": 2,
+    "signed_fictional_paired_focused_and_joint": 37,
+    "signed_fictional_joint": 200,
+    "rejected_mutations": [
+      "untrusted signer",
+      "untrusted index",
+      "changed unregistered field",
+      "stale joint decision",
+      "stale paired focused flags",
+      "mismatched reference CSV"
+    ],
+    "real_inference_calls": 0,
+    "competition_receipts_read": 0,
+    "source_map_sha256": "f64b6b807cf55c3e8192d31355ce9c55b8460be11e71d11aa3c6d794de265aac",
+    "receipt_sha256": "9d6ec368b044f5b641a875420f7d946c26a744737566f4001ea2c3ebbba95797",
+    "azure_log_sha256": "f3efdf716799a4f2bebfdcc0677c57bd5c546cee883d88d4921aaaedd4fcd1ad",
+    "pushed_images": 0
+  },
+  "azure_cpu_scorer": {
+    "status": "Succeeded",
+    "receipt_sha256": "31585b33ba2a9d9cdfd7c5d60b1efad0f4053a1e0d4a327c7c255c5f92e97248",
+    "run": "dtmw",
+    "os": "linux",
+    "architecture": "amd64",
+    "cpu_cores": 2,
+    "start_utc": "2026-12-05T11:33:55.728866+00:00",
+    "end_utc": "2026-12-05T11:34:15.290072+00:00",
+    "wall_seconds": 19.561,
+    "fictional_documents": 2,
+    "native_model_calls": 0,
+    "pushed_images": 0,
+    "collector_sha256": "c15785245cd034a75f2568ccfcb2467c3905f2ffea64b6d844008c48d42e5a1c",
+    "organizer_metric_sha256": "f4e65f2fa0896f0ee6ed68edfd360850b0f39c7b45bc6871b5e207140c24d463",
+    "source_map_sha256": "159c076c80dd6887de14b05dfb6695137ba38b8623b04da93f6372958cf5bf4a",
+    "log_sha256": "2bf9937fdebf227f0cd154cc04c077ce4d808174830e835f134f43faa3b24fc9",
+    "actual": {
+      "elapsed_s": 0.459584,
+      "pandas": "2.3.3",
+      "pydantic": "2.14.4",
+      "python": "3.12.3",
+      "result": {
+        "balanced_accuracy": 0.5,
+        "fn": 0,
+        "fp": 1,
+        "product": 0.47115384615384615,
+        "rows": 2,
+        "tn": 0,
+        "tp": 1,
+        "weighted_extraction": 0.9423076923076923
+      },
+      "source_sha": "c15785245cd034a75f2568ccfcb2467c3905f2ffea64b6d844008c48d42e5a1c"
+    }
+  }
+}
