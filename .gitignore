@@ -44,3 +44,9 @@ doc-*.pdf
 *.jsonl
 /outputs/
 /runs/
+/data/
+/inputs/
+/rows/
+/status/
+/manifest.json
+/verified/
