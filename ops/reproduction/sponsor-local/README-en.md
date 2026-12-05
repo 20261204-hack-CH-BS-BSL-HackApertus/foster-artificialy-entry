@@ -2,6 +2,8 @@
 
 Use this route to create an ordered CSV from your own PDFs and a local SQLite ledger. The first stage reads every PDF with Apertus 8B. An optional second stage keeps the extraction and asks raw Apertus 70B for a payment forecast. Both stages run inside Docker with external networking disabled. Use the forecasts for human review. On the historical 24-invoice panel, raw 70B marked all 3 payable invoices for payment and also marked 19 of the 21 holds for payment. [Historical 70B evaluation](../../../technical_report.md#historical-70b-decision-replays--ensayos-históricos-de-decisión-con-70b) · [Español](README-es.md)
 
+To apply the trained Foster-One decision head to your invoices after the first stage, follow the [Foster-One offline instructions](foster-one-en.md).
+
 ## Historical entries and new inputs
 
 | Question | Required inputs and command |
@@ -12,7 +14,7 @@ Use this route to create an ordered CSV from your own PDFs and a local SQLite le
 
 ## Stage the runtime and your data
 
-Use a clean, authorized source export of this repository at `d55be40b2ca8061c2d0aeed945bea0967beff0ee06e66d0743250f2a5013374a` for both stages. Before disconnecting, build the runtime and stage the applicable checkpoint as regular files directly in its own directory. Both loaders validate the checkpoint inventory, file lengths and SHA-256 hashes. Images can also be transferred privately with `docker save` and `docker load`. The runtime needs no team Azure session. [Runtime Dockerfile](../../../Dockerfile) · [8B checkpoint manifest](../../../selfhost/checkpoint.json)
+Use a clean, authorized source export of this repository at `d55be40b2ca8061c2d0aeed945bea0967beff0ee06e66d0743250f2a5013374a` for the focused 8B and optional raw 70B stages described below. Before disconnecting, build the runtime and stage the applicable checkpoint as regular files directly in its own directory. Both loaders validate the checkpoint inventory, file lengths and SHA-256 hashes. Images can also be transferred privately with `docker save` and `docker load`. The runtime needs no team Azure session. [Runtime Dockerfile](../../../Dockerfile) · [8B checkpoint manifest](../../../selfhost/checkpoint.json)
 
 For the first stage, use an Ubuntu Linux/amd64 host with NVIDIA-enabled Docker, a Tesla T4 with 16 GiB VRAM, and capacity for the container's 8 CPUs and 56 GiB RAM limit. The 14-file snapshot is `swiss-ai/Apertus-v1.5-8B` at `1519de0ae7f3d114879291810a58259966f64c99`. Run as a non-root user with Docker access. Use distinct absolute paths without commas for private inputs, output and weights. Their contents must be readable by the invoking UID. Leave PDFs and the closed, checkpointed database unchanged during the run.
 

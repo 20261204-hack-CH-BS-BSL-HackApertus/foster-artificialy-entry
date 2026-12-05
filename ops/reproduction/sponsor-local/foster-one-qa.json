@@ -1,0 +1,136 @@
+{
+  "aggregate": {
+    "bash_syntax": true,
+    "by_module": [
+      {
+        "bash_syntax": true,
+        "calls": {
+          "external_connections": 0,
+          "socket.connect": 0,
+          "sqlite3.connect": 36
+        },
+        "cpu_only": true,
+        "entrypoint_help": true,
+        "errors": 0,
+        "expected": 13,
+        "expected_failures": 0,
+        "failed_cases": [],
+        "failures": 0,
+        "format": "foster-sponsor-trained8-cpu-qa-v1",
+        "machine": "x86_64",
+        "manifest_sha256": "bf731375d3c3c23785232f182f478c7c98b7b995dcd5773a97304f67a5549852",
+        "module": "test_decision70",
+        "python": "3.12.3",
+        "skipped": 0,
+        "source_files": 51,
+        "tests": 13,
+        "ubuntu": "24.04",
+        "unexpected_successes": 0,
+        "worker_exit": 0
+      },
+      {
+        "bash_syntax": true,
+        "calls": {
+          "external_connections": 0,
+          "socket.connect": 0,
+          "sqlite3.connect": 21
+        },
+        "cpu_only": true,
+        "entrypoint_help": true,
+        "errors": 0,
+        "expected": 8,
+        "expected_failures": 0,
+        "failed_cases": [],
+        "failures": 0,
+        "format": "foster-sponsor-trained8-cpu-qa-v1",
+        "machine": "x86_64",
+        "manifest_sha256": "bf731375d3c3c23785232f182f478c7c98b7b995dcd5773a97304f67a5549852",
+        "module": "test_foster_one",
+        "python": "3.12.3",
+        "skipped": 0,
+        "source_files": 51,
+        "tests": 8,
+        "ubuntu": "24.04",
+        "unexpected_successes": 0,
+        "worker_exit": 0
+      },
+      {
+        "bash_syntax": true,
+        "calls": {
+          "external_connections": 0,
+          "socket.connect": 0,
+          "sqlite3.connect": 6
+        },
+        "cpu_only": true,
+        "entrypoint_help": true,
+        "errors": 0,
+        "expected": 4,
+        "expected_failures": 0,
+        "failed_cases": [],
+        "failures": 0,
+        "format": "foster-sponsor-trained8-cpu-qa-v1",
+        "machine": "x86_64",
+        "manifest_sha256": "bf731375d3c3c23785232f182f478c7c98b7b995dcd5773a97304f67a5549852",
+        "module": "test_sponsor_batch",
+        "python": "3.12.3",
+        "skipped": 0,
+        "source_files": 51,
+        "tests": 4,
+        "ubuntu": "24.04",
+        "unexpected_successes": 0,
+        "worker_exit": 0
+      }
+    ],
+    "cpu_only": true,
+    "entrypoint_help": true,
+    "errors": 0,
+    "expected": 25,
+    "expected_failures": 0,
+    "failures": 0,
+    "format": "foster-sponsor-trained8-cpu-qa-v1",
+    "linux_ubuntu": "24.04",
+    "manifest_sha256": "bf731375d3c3c23785232f182f478c7c98b7b995dcd5773a97304f67a5549852",
+    "missing_receipt_rejected": true,
+    "python": "3.12.3",
+    "recorded_T4_docker_args": true,
+    "skipped": 0,
+    "source_files": 51,
+    "tests": 25,
+    "unexpected_successes": 0
+  },
+  "archive": {
+    "context_files": 54,
+    "dockerfile_sha": "9bf264505ba45077aa6523d6ac0818543b3da0051805a354c72dcf1c9f8c6e55",
+    "handoff_sha": "162faad83f287acf7a62489953ae78e98644049a4114373e686c1b184fc66618",
+    "harness_sha": "b3ccf41d872b6c9938fc7373aabd50815e0427e769346deaf8b58d8345d632f8",
+    "source_files": 51,
+    "source_manifest": "bf731375d3c3c23785232f182f478c7c98b7b995dcd5773a97304f67a5549852",
+    "total_bytes": 411775,
+    "base_digest": "sha256:cff8889fef6986a96ed040b6efafd3baf8fcd5f6d63573221637d98e25c4b85c"
+  },
+  "estimated_task_usd": 0.02425,
+  "format": "foster-sponsor-trained8-remote-qa-v1",
+  "log_sha256": "b00278610672e392f242c4ef29f370cee164dd6bf837f3e59182bc3b3d2aa1fb",
+  "native_forward_calls": 0,
+  "observed_utc": "2026-12-05T12:56:37.213216+00:00",
+  "private_organizer_inputs": 0,
+  "provider": {
+    "cpu": 2,
+    "created": "2026-12-05T12:54:25.979626+00:00",
+    "finish": "2026-12-05T12:56:27.436375+00:00",
+    "id": "dtp8",
+    "outputs": [
+      ""
+    ],
+    "platform": {
+      "architecture": "amd64",
+      "os": "linux",
+      "variant": null
+    },
+    "start": "2026-12-05T12:54:26.186701+00:00",
+    "status": "Succeeded"
+  },
+  "scope": "fictional CPU fixtures and substitute model",
+  "wall_seconds": 121.249674,
+  "provider_receipt_sha256": "827180d40edccc5bb6a8b74aca68ad24c65e9fb5d4020e0ff744bd49414ac3a8"
+}

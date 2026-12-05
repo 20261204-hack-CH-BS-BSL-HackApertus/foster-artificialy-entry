@@ -2,6 +2,8 @@
 
 Este procedimiento genera un CSV ordenado a partir de sus propios PDF y de un registro contable local en SQLite. En la primera etapa, Apertus 8B lee cada PDF. En la segunda etapa, opcional, se conserva la extracción y se pide al modelo base Apertus 70B una predicción de pago. Ambas etapas se ejecutan en Docker con la red externa desactivada. Las predicciones requieren revisión humana. En la muestra histórica de 24 facturas, el modelo base 70B recomendó pagar las 3 facturas que correspondía pagar, pero también recomendó pagar 19 de las 21 que debían quedar retenidas. [Evaluación histórica de 70B](../../../technical_report.md#historical-70b-decision-replays--ensayos-históricos-de-decisión-con-70b) · [English](README-en.md)
 
+Para aplicar el adaptador de decisión entrenado de Foster-One a sus facturas después de la primera etapa, siga la [guía de Foster-One sin conexión](foster-one-es.md).
+
 ## Entregas históricas y facturas nuevas
 
 | Pregunta | Archivos necesarios y comando |
@@ -12,7 +14,7 @@ Este procedimiento genera un CSV ordenado a partir de sus propios PDF y de un re
 
 ## Preparar el entorno de ejecución y los datos
 
-Utilice en ambas etapas una copia limpia y autorizada del código de este repositorio en la revisión `d55be40b2ca8061c2d0aeed945bea0967beff0ee06e66d0743250f2a5013374a`. Antes de desconectarse, construya la imagen y coloque los archivos del modelo correspondiente directamente en un directorio exclusivo, como archivos ordinarios. Ambos cargadores comprueban el inventario, el tamaño y el SHA-256 de cada archivo. También puede transferir las imágenes de forma privada con `docker save` y `docker load`. El entorno puede ejecutarse sin una sesión de Azure del equipo. [Dockerfile del entorno](../../../Dockerfile) · [Manifiesto del modelo 8B](../../../selfhost/checkpoint.json)
+Para las etapas de extracción con 8B y de decisión opcional con el 70B sin adaptador que se describen a continuación, utilice una copia limpia y autorizada del código de este repositorio en la revisión `d55be40b2ca8061c2d0aeed945bea0967beff0ee06e66d0743250f2a5013374a`. Antes de desconectarse, construya la imagen y coloque los archivos del modelo correspondiente directamente en un directorio exclusivo, como archivos ordinarios. Ambos cargadores comprueban el inventario, el tamaño y el SHA-256 de cada archivo. También puede transferir las imágenes de forma privada con `docker save` y `docker load`. El entorno puede ejecutarse sin una sesión de Azure del equipo. [Dockerfile del entorno](../../../Dockerfile) · [Manifiesto del modelo 8B](../../../selfhost/checkpoint.json)
 
 Para la primera etapa, utilice Ubuntu Linux/amd64 con Docker configurado para NVIDIA, una Tesla T4 con 16 GiB de VRAM y recursos suficientes para el límite de 8 CPU y 56 GiB de RAM del contenedor. El modelo `swiss-ai/Apertus-v1.5-8B`, revisión `1519de0ae7f3d114879291810a58259966f64c99`, consta de 14 archivos. Ejecute los comandos con una cuenta sin privilegios de superusuario que tenga acceso a Docker. Utilice rutas absolutas distintas y sin comas para las entradas privadas, las salidas y los pesos. El usuario que invoque el proceso debe tener permiso de lectura. Antes de empezar, consolide en la base de datos SQLite los cambios pendientes y ciérrela. Mantenga la base y los PDF intactos durante la ejecución.
 
