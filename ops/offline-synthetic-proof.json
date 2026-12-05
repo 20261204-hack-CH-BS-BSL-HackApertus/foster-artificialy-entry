@@ -1,0 +1,114 @@
+{
+  "audit": {
+    "accepted_ocr_pages": 2,
+    "accepted_with_ledger_lookup": 2,
+    "cohort": "held_out_ids",
+    "correct_synthetic_dispositions": 2,
+    "exact_synthetic_extractions": 0,
+    "ids_sha256": "eec23ef5743d3d8957b7847a70c25c51d5ea641c7d42a365a69347595484871c",
+    "ledger_sha256": "80f5d8eb111eb9e69c4383dd740f6f0e1cf59de4d6a1e4fb4eb544065a084f57",
+    "predictions_sha256": "8030d693bc564e9983c7fea99515b034afdb092392451b2cabcdc7ea19a3fc17",
+    "provenance_sha256": "5ef9d7995c814100758e1e9c9026bca0979fa930a30be0be695cd22fdc2638db",
+    "rows": 2,
+    "status_counts": {
+      "accepted": 2
+    }
+  },
+  "azure_cpu_verification": {
+    "architecture": "amd64",
+    "finished_utc": "2026-12-05T07:00:26.702986+00:00",
+    "os": "linux",
+    "run": "dtf6",
+    "source_commit": "3a7f5d2e0da44034139cb1fc1f45c631f8b5ab9305bd651914102ffb029be264",
+    "started_utc": "2026-12-05T06:59:19.983085+00:00",
+    "status": "Succeeded",
+    "suites": {
+      "collector": 4,
+      "offline": 28,
+      "scorer": 37,
+      "service": 16,
+      "worker": 123
+    },
+    "total": 208
+  },
+  "cleanup": {
+    "compose_down": true,
+    "owned_image_tags_removed": true,
+    "private_run_directory_removed": true,
+    "project_resources_remaining": {
+      "containers": 0,
+      "networks": 0,
+      "volumes": 0
+    },
+    "provider_absence_verified": true
+  },
+  "estimate": {
+    "absence_verified_utc": "2026-12-05T07:19:18.257467+00:00",
+    "basis": "elapsed_request_to_verified_absence_times_quoted_hourly_compute_rate",
+    "elapsed_seconds": 1360.578245,
+    "estimated_compute_usd": 0.25851,
+    "provider_invoice_verified": false,
+    "quoted_compute_usd_per_hour": 0.684,
+    "requested_utc": "2026-12-05T06:56:37.679222+00:00"
+  },
+  "finished_utc": "2026-12-05T07:18:32+00:00",
+  "fixtures": {
+    "expected_answers_sha256": "b37b6bbddb140fe51aabe358ba189006cd84b98c17073a300569679c10c4a387",
+    "generator_sha256": "4183f78be471f5758118ba5955a4c207c523696fd4e93ca7b0992bbb35ebba0c",
+    "ids_sha256": "eec23ef5743d3d8957b7847a70c25c51d5ea641c7d42a365a69347595484871c",
+    "ledger_sha256": "80f5d8eb111eb9e69c4383dd740f6f0e1cf59de4d6a1e4fb4eb544065a084f57",
+    "manifest_sha256": "93ec83a94b5b74940e3c16e5fd9c7202b37796f35b1afc9af334ee3acec511b6",
+    "pdf_count": 2,
+    "pdf_sha256": [
+      "232afa6badbbe4f3a57e352a2f9a8e5b63294e23e03033af27969c5699b1f8cd",
+      "5d64ea9600c3c0d875e07249e5f67907202ad58162e14484d49c617557fa679c"
+    ],
+    "template_sha256": "3c92d2010f03576c80b5a0697071f3388e2166f9b6d4576f1529264077e064c7"
+  },
+  "model": {
+    "id": "swiss-ai/Apertus-v1.5-8B",
+    "manifest_file_count": 14,
+    "manifest_sha256": "267c7c5bc55ea0b30c6f2148bf0a8c172143524ee112d8cec6fa9ebbb59705e4",
+    "manifest_total_bytes": 18440292771,
+    "physical_files_verified_by_server": true,
+    "revision": "1519de0ae7f3d114879291810a58259966f64c99"
+  },
+  "original_prompt_diagnostic": {
+    "rows_observed": 2,
+    "source_commit": "db9c415256ff64d5b82ad8a5acafe9a015c76be93a671fe3e3a53ee6cca3f82b",
+    "status_counts": {
+      "extraction_rejected": 2
+    }
+  },
+  "outcome": "passed",
+  "rejection_diagnostic": null,
+  "runner_exit_code": 0,
+  "runtime": {
+    "bind_mounts": 5,
+    "compose_version": "5.7.1",
+    "cuda_devices": 1,
+    "cuda_version": "12.6",
+    "docker_version": "29.9.3",
+    "fixture_generator_absent_from_image": true,
+    "gpu": "NVIDIA RTX A6000",
+    "interfaces": [
+      "lo"
+    ],
+    "network_mode": "none",
+    "runtime_source_files_verified": 55,
+    "torch_version": "2.8.0+cu126",
+    "uid": 65534
+  },
+  "schema_version": 1,
+  "scope": "two_synthetic_invoices",
+  "source": {
+    "commit": "3a7f5d2e0da44034139cb1fc1f45c631f8b5ab9305bd651914102ffb029be264",
+    "compose_sha256": "1321e188a7a1f4bcf25a42f1b5f13be9510bb1604ad3d53bceb3dcf2a55296c0",
+    "dockerfile_sha256": "b783377eee41d06b3e98c847a45cd732b7cfbabae570ef53deabdc8434e713d0",
+    "image_id": "sha256:c91edff30f5140113de9e9034cdae8c4b28c745844cc707891a1bb8afb9f6efd",
+    "operator_archive_sha256": "96a57a7edaa313e62ea4100bd3dd64e2e8038d3c20ced6ff70b257b7a55772d6",
+    "runtime_files": 58,
+    "runtime_source_manifest_sha256": "9d99c9429baa40470bc93c3f8840afd9a6699ebaa5f400aef4eee09462d4dd45"
+  },
+  "started_utc": "2026-12-05T07:15:32+00:00"
+}
