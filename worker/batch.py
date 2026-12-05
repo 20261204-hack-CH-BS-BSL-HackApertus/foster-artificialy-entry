@@ -27,7 +27,7 @@ from model import DEFAULT_MANIFEST, MODEL_ID, REVISION, NativeModel
 from pages import MAX_PDF_BYTES
 from run import ID, predict
 from recovery import RecoveringApertus
-from grounded import select_field
+from date_recovery import select_field_r3
 from server import make_server
 
 SHA256 = re.compile(r"[0-9a-f]{64}")
@@ -133,7 +133,7 @@ def process(doc, identity, container, prefix, ledger, client, native, work):
                 row.update(extraction=extraction, disposition=disposition)
     except Exception as exc:
         row.update(status=stage, error_class=type(exc).__name__)
-    row["decoder"] = "apertus-grouped-grounded-v2"
+    row["decoder"] = "apertus-grouped-grounded-date-v3"
     row["worker_digest"] = os.environ["FOSTER_WORKER_IMAGE_SHA256"]
     row["shard_attempt"] = int(os.environ.get("FOSTER_ATTEMPT", "0"))
     row["recovery"] = list(client.history)
@@ -190,7 +190,7 @@ def execute(container, prefix, shard, count):
                 thread = Thread(target=server.serve_forever, daemon=True)
                 thread.start()
                 try:
-                    client = RecoveringApertus(Apertus(ModelConfig("127.0.0.1", server.server_port, MODEL_ID)), native, field_selector=select_field)
+                    client = RecoveringApertus(Apertus(ModelConfig("127.0.0.1", server.server_port, MODEL_ID)), native, field_selector=select_field_r3)
                     report("running")
                     for doc, identity, blob, etag in pending:
                         row = process(doc, identity, container, prefix, ledger, client, native, work)
