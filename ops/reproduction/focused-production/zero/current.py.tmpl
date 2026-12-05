@@ -1,0 +1,157 @@
+"""Pure contracts for a separately authorized zero-survivor repair of focused shard 12."""
+from datetime import datetime, timezone
+import re
+
+import tournament_contract as tc
+
+
+ROOT = "foster/competition/@@FOSTER_PRIVATE_REPAIR@@/focused-zero-repair-v1"
+PREDECESSOR_ROOT = "foster/competition/@@FOSTER_PRIVATE_PREDECESSOR@@/focused-current-repair-v1"
+PREDECESSOR_REGISTRATION = "6e816b35d6d6c4858d14b506c89ca77e3538d7b36eee16d566858595ad39f2c9"
+PREDECESSOR_WORKER = "97653265bea45bd16b49512bbd8733438a84264f1436230c2d8817b945766d06"
+PREDECESSOR_BOOTSTRAP = "2090d42a4a8ba751b1a58de3a29095835ecf0cec3200a742624c6fb76b8e7aef"
+PHASE = "focused_zero_repair"
+SHARD = 12
+ORIGINAL_RELEASE = "2d390d728ba099d4ba40208bb42d448f7ca63535ae76562f5ad954ebb2ebccbc"
+ORIGINAL_AUTH = "@@FOSTER_PRIVATE_PRIMARY_GRANT_SHA256@@"
+ORIGINAL_PLAN = "367a3f92600a29815baf8dcad6d01a9b68908b830a0a3dd3fb721e0f0ab09a08"
+ORIGINAL_WORKER = "caf89e28349a14bc5aea3b47528a880c3369b3b884f66c084e2a9e946e642dce"
+IMAGE = tc.IMAGE
+CAVEAT = "Current absence does not establish whether a prior inference ran or a historical output was deleted."
+OWNER = "@@FOSTER_PRIVATE_OWNER@@"
+NATIVE = "native_zero_shard"
+FAILURES = frozenset({"Failed"})
+SECOND = 10_000_000
+ROWSIZE = 4 << 20
+MARKSIZE = 1 << 14
+
+canon, digest, require, sha = tc.canon, tc.digest, tc.require, tc.sha
+etag, ticks = tc.strong_etag, tc.utc_ticks
+
+
+def object_sha(value):
+    return digest(canon(value))
+
+
+def now_ticks():
+    return ticks(datetime.now(timezone.utc).isoformat())
+
+
+def schema(value, fixed, remaining, reason):
+    require(type(value) is dict and set(value) == set(fixed) | set(remaining) and
+            canon({k: value[k] for k in fixed}) == canon(fixed), reason)
+
+
+def registration_check(reg):
+    fixed = {"version": 1, "phase": PHASE, "primary_release_sha256": ORIGINAL_RELEASE,
+             "primary_authorization_sha256": ORIGINAL_AUTH, "primary_plan_sha256": ORIGINAL_PLAN,
+             "primary_output_prefix": tc.OUTPUT, "output_prefix": ROOT, "image": IMAGE, "caveat": CAVEAT,
+             "predecessor_registration_sha256": PREDECESSOR_REGISTRATION}
+    dynamic = ("qa_receipt_sha256", "source_lock_sha256", "worker_sha256", "bootstrap_sha256")
+    schema(reg, fixed, dynamic, "wrong_current_repair_registration")
+    require(all(sha(reg[k]) for k in dynamic) and reg["worker_sha256"] not in {ORIGINAL_WORKER, PREDECESSOR_WORKER}
+            and reg["bootstrap_sha256"] != PREDECESSOR_BOOTSTRAP, "zero_repair_source_unbound")
+
+
+def meta_check(meta, limit):
+    """Validate the supplied HEAD and conditional download witness, returning creation in 100 ns ticks."""
+    schema(meta, {}, ("sha256", "etag", "created_utc", "written_utc", "size"), "wrong_checkpoint_metadata")
+    require(sha(meta["sha256"]) and type(meta["size"]) is int and 0 < meta["size"] <= limit and
+            etag(meta["etag"]) == meta["etag"], "invalid_checkpoint_metadata")
+    created = ticks(meta["created_utc"])
+    require(created == ticks(meta["written_utc"]), "primary_checkpoint_was_modified")
+    return created
+
+
+def primary_journal(ordinal, shard, row_sha):
+    return canon({"version": 1, "shard": shard, "ordinal": ordinal, "release_sha256": ORIGINAL_RELEASE,
+                  "authorization_sha256": ORIGINAL_AUTH, "plan_sha256": ORIGINAL_PLAN, "checkpoint_sha256": row_sha})
+
+
+def _checked_plan(p, reg, shard):
+    registration_check(reg)
+    require(type(shard) is int and shard == SHARD, "invalid_zero_repair_shard")
+    fixed = {"version": 1, "phase": PHASE, "shard": shard, "registration_sha256": object_sha(reg),
+             "release_sha256": ORIGINAL_RELEASE, "authorization_sha256": ORIGINAL_AUTH,
+             "plan_sha256": ORIGINAL_PLAN, "caveat": CAVEAT}
+    schema(p, fixed, ("original", "terminal_observed_utc", "retained", "missing", "observed_utc", "observer_heads", "mode"),
+           "wrong_current_repair_plan")
+    primary = p["original"]
+    schema(primary, {"finished_utc": None}, ("execution", "status", "started_utc"), "wrong_original_arm_witness")
+    require(type(primary["execution"]) is str and
+            re.fullmatch(r"@@FOSTER_PRIVATE_JOB_NAME@@-[a-z0-9]{1,48}", primary["execution"]) and
+            type(primary["status"]) is str and primary["status"] in FAILURES, "original_arm_not_terminal_failed")
+    start = ticks(primary["started_utc"])
+    terminal_observed = ticks(p["terminal_observed_utc"])
+    observed = p["observed_utc"]
+    require(type(observed) is list and len(observed) == 2, "two_current_observations_required")
+    heads = p["observer_heads"]
+    require(type(heads) is list and len(heads) == 3, "three_observer_heads_required")
+    for tip in heads:
+        schema(tip, {}, ("sequence", "sha256"), "invalid_observer_head")
+        require(type(tip["sequence"]) is int and 1 <= tip["sequence"] <= 512 and sha(tip["sha256"]),
+                "invalid_observer_head")
+    for before, after in zip(heads, heads[1:]):
+        require(before["sequence"] <= after["sequence"] and
+                (before["sequence"] == after["sequence"]) == (before["sha256"] == after["sha256"]),
+                "observer_history_changed_or_truncated")
+    first, second = map(ticks, observed)
+    require(start < terminal_observed <= first and first + 10 * SECOND <= second <= now_ticks(),
+            "invalid_current_observation_window")
+
+    saved, missing = p["retained"], p["missing"]
+    ordinals = list(range(SHARD, tc.COUNT, tc.SHARDS))
+    require(type(saved) is list and not saved and type(missing) is list and len(ordinals) == 11 and
+            all(type(n) is int for n in missing) and missing == ordinals and p["mode"] == NATIVE,
+            "expected_zero_survivors_and_all_eleven_ordinals")
+    return {}, missing
+
+
+def plan_check(p, reg, original_plan, shard):
+    require(type(original_plan) is dict and object_sha(original_plan) == ORIGINAL_PLAN and
+            original_plan.get("phase") == tc.PHASE and original_plan.get("image") == IMAGE and
+            type(original_plan.get("shards")) is int and original_plan["shards"] == tc.SHARDS and
+            type(original_plan.get("documents")) is list and len(original_plan["documents"]) == tc.COUNT,
+            "different_original_focused_plan")
+    return _checked_plan(p, reg, shard)
+
+
+def approval_check(a, p, reg):
+    shard = p.get("shard") if type(p) is dict else None
+    _checked_plan(p, reg, shard)
+    fixed = {"version": 1, "phase": PHASE, "shard": shard, "registration_sha256": object_sha(reg),
+             "repair_plan_sha256": object_sha(p), "mode": p["mode"], "owner": OWNER,
+             "action": "approve_zero_survivor_repair", "finish_by_utc": tc.FINISH_TARGET, "caveat": CAVEAT}
+    schema(a, fixed, ("issued_utc", "budget_seconds"), "wrong_current_repair_approval")
+    duration = a["budget_seconds"]
+    require(type(duration) is int and 60 <= duration <= 2700,
+            "invalid_current_repair_budget")
+    issued = ticks(a["issued_utc"])
+    require(ticks(p["observed_utc"][1]) <= issued <= now_ticks() and
+            issued + duration * SECOND <= ticks(a["finish_by_utc"]), "current_repair_approval_outside_window")
+
+
+def stamp(primary_stamp, p, a, reg):
+    approval_check(a, p, reg)
+    fixed = {"version": 1, "phase": tc.PHASE, "plan_sha256": ORIGINAL_PLAN, "image": IMAGE,
+             "manifest_sha256": tc.MANIFEST[tc.PHASE], "ledger_sha256": tc.LEDGER,
+             "model": tc.NATIVE, "revision": tc.REVISION, "snapshot_manifest_sha256": tc.SNAPSHOT,
+             "worker_sha256": ORIGINAL_WORKER, "runtime_source_sha256": tc.LOCKED["runtime_source_sha256"],
+             "shard": p["shard"], "release_sha256": ORIGINAL_RELEASE, "authorization_sha256": ORIGINAL_AUTH,
+             "attempt": 0}
+    schema(primary_stamp, fixed, (), "invalid_current_primary_stamp")
+    return {**primary_stamp, "attempt": 1, "recovery_sha256": object_sha(p),
+            "recovery_authorization_sha256": object_sha(a), "repair_phase": PHASE,
+            "repair_registration_sha256": object_sha(reg), "repair_worker_sha256": reg["worker_sha256"]}
+
+
+def journal(ordinal, stamp, row_sha):
+    keys = ("shard", "plan_sha256", "release_sha256", "authorization_sha256", "repair_phase",
+            "repair_registration_sha256", "recovery_sha256", "recovery_authorization_sha256")
+    require(type(stamp) is dict and all(k in stamp for k in keys) and type(stamp["shard"]) is int and
+            stamp["shard"] == SHARD and type(ordinal) is int and ordinal in range(SHARD, tc.COUNT, tc.SHARDS)
+            and type(stamp.get("attempt")) is int and stamp["attempt"] == 1 and stamp["repair_phase"] == PHASE and
+            stamp["plan_sha256"] == ORIGINAL_PLAN and stamp["release_sha256"] == ORIGINAL_RELEASE and
+            stamp["authorization_sha256"] == ORIGINAL_AUTH and sha(row_sha) and
+            all(sha(stamp[k]) for k in keys if k.endswith("sha256")), "invalid_repaired_checkpoint_journal")
+    return canon({"version": 1, **{k: stamp[k] for k in keys}, "ordinal": ordinal, "checkpoint_sha256": row_sha})

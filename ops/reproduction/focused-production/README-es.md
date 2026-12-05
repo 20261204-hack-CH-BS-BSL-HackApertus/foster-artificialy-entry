@@ -42,7 +42,9 @@ Cada repetición requiere los bytes archivados de la primera etapa. Los resultad
 
 ## Reconstruir el CSV auditado a partir de los resultados nativos
 
-El empaquetador conserva cada resultado nativo aceptado junto con las huellas del PDF y del resultado previo. A partir de la auditoría final autenticada y su archivo de resultados, la orden siguiente verifica los 208 registros y escribe los 200 casos de prueba. También comprueba las recuperaciones autorizadas de las particiones que las necesitaron. Esta operación lee las decisiones ya fijadas. Para obtener predicciones nuevas, utilice la repetición de inferencia anterior. [Formato del archivo y empaquetador histórico](packaging/README.md)
+La recuperación registrada por separado conserva este método de inferencia para las once posiciones originales de la partición 12. Sus registros archivados tienen su propio ejecutor, autorización y huellas de diario. [Código de recuperación, formato de los comprobantes y repetición](zero/README.md)
+
+En el formato principal, el empaquetador conserva cada resultado nativo aceptado junto con las huellas del PDF y del resultado previo. A partir de la auditoría autenticada y del archivo en ese formato, la orden siguiente verifica los 208 registros y escribe los 200 casos de prueba. También comprueba las recuperaciones registradas en el formato principal. Una recuperación de la partición 12 registrada por separado requiere verificar el archivo mixto como se describe en su guía. [Formato principal](packaging/README.md) · [Recuperación de la partición 12](zero/README.md)
 
 ```sh
 python3 -I -B "$PRODUCTION/packaging/repack.py" --archive "$PRIVATE_ARCHIVE" \

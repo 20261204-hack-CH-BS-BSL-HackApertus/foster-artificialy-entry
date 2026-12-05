@@ -1,0 +1,117 @@
+"""Start the independently registered zero-survivor worker for shard 12."""
+from datetime import datetime, timedelta, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import runpy
+import signal
+import tempfile
+from uuid import UUID
+from zipfile import ZIP_STORED, ZipFile
+
+ACCOUNT = "@@FOSTER_PRIVATE_ACCOUNT@@"
+CONTAINER = "@@FOSTER_PRIVATE_CONTAINER@@"
+ROOT = "foster/competition/@@FOSTER_PRIVATE_REPAIR@@/focused-zero-repair-v1"
+MEMBERS = ["__main__.py", "current.py", "tournament_contract.py", "tournament_worker.py"]
+FINISH = datetime(2026, 12, 5, 13, 30, tzinfo=timezone.utc)
+
+
+def alarm_at(limit, now):
+    seconds = (limit - now).total_seconds()
+    if seconds <= 0:
+        raise ValueError("repair_bootstrap_deadline_expired")
+    # Default process termination also interrupts blocked native or SDK calls.
+    signal.signal(signal.SIGALRM, signal.SIG_DFL)
+    signal.setitimer(signal.ITIMER_REAL, seconds)
+
+
+def approved_until(raw, proposed_sha, registration_sha, shard, now):
+    approval = json.loads(raw)
+    fixed = {"version": 1, "phase": "focused_zero_repair", "shard": 12, "registration_sha256": registration_sha,
+             "repair_plan_sha256": proposed_sha, "mode": "native_zero_shard", "owner": "@@FOSTER_PRIVATE_OWNER@@",
+             "action": "approve_zero_survivor_repair", "finish_by_utc": "2026-12-05T13:30:00Z",
+             "caveat": "Current absence does not establish whether a prior inference ran or a historical output was deleted."}
+    def canon(value):
+        return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode()
+    if (type(shard) is not int or shard != 12 or type(approval) is not dict or
+            set(approval) != set(fixed) | {"issued_utc", "budget_seconds"} or
+            canon(approval) != raw or canon({k: approval[k] for k in fixed}) != canon(fixed) or
+            type(approval["budget_seconds"]) is not int or not 60 <= approval["budget_seconds"] <= 2700 or
+            type(approval["issued_utc"]) is not str or not re.fullmatch(
+                r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,7})?(?:Z|[+-][0-9]{2}:[0-9]{2})",
+                approval["issued_utc"])):
+        raise ValueError("invalid_repair_bootstrap_grant")
+    issued = datetime.fromisoformat(approval["issued_utc"].replace("Z", "+00:00"))
+    deadline = issued + timedelta(seconds=approval["budget_seconds"])
+    # The kernel timer accepts microseconds here. Round its cutoff down, but compare the grant at Azure's precision.
+    tail = re.search(r"\.\d{6}(\d)(?:Z|[+-])", approval["issued_utc"])
+    positive_tail = bool(tail and int(tail[1]))
+    if not issued <= now < deadline <= FINISH or positive_tail and (now == issued or deadline == FINISH):
+        raise ValueError("repair_bootstrap_grant_expired")
+    return deadline.astimezone(timezone.utc)
+
+
+def read_verified(storage, key, expected, maximum):
+    from azure.core import MatchConditions
+
+    blob = storage.get_blob_client(key)
+    props = blob.get_blob_properties()
+    if not 0 < props.size <= maximum:
+        raise ValueError("invalid_repair_bootstrap_input_size")
+    raw = blob.download_blob(etag=props.etag, match_condition=MatchConditions.IfNotModified).readall()
+    if len(raw) != props.size or hashlib.sha256(raw).hexdigest() != expected:
+        raise ValueError("unverified_repair_bootstrap_input")
+    return raw
+
+
+def verify_archive(archive):
+    with ZipFile(archive) as bundle:
+        infos = bundle.infolist()
+        if ([entry.filename for entry in infos] != MEMBERS or bundle.comment or
+                any(entry.flag_bits or entry.extra or entry.comment or entry.compress_type != ZIP_STORED or
+                    entry.compress_size != entry.file_size or not 0 < entry.file_size <= 1 << 17 or
+                    entry.date_time != (1980, 1, 1, 0, 0, 0) or entry.create_system != 3 or
+                    entry.external_attr != 0o100400 << 16 for entry in infos) or bundle.testzip() is not None):
+            raise ValueError("invalid_registered_worker_archive")
+
+
+def main():
+    os.umask(0o077)
+    now = datetime.now(timezone.utc)
+    alarm_at(min(now + timedelta(seconds=60), FINISH), now)
+    from azure.identity import ManagedIdentityCredential
+    from azure.storage.blob import ContainerClient
+
+    env = os.environ
+    worker_sha = env["ROLLOUT_WORKER_SHA256"]
+    registration_sha = env["ROLLOUT_REGISTRATION_SHA256"]
+    proposed_sha = env["ROLLOUT_PLAN_SHA256"]
+    owner_sha = env["ROLLOUT_AUTHORIZATION_SHA256"]
+    shard = int(env["ROLLOUT_SHARD"])
+    identity = env["AZURE_CLIENT_ID"]
+    if (env["ROLLOUT_PHASE"] != "focused_zero_repair" or env["ROLLOUT_RELEASE_SHA256"] != registration_sha or
+            any(re.fullmatch("[0-9a-f]{64}", value) is None for value in (worker_sha, registration_sha, proposed_sha, owner_sha)) or
+            shard != 12 or str(shard) != env["ROLLOUT_SHARD"] or
+            env["STORAGE_ACCOUNT"] != ACCOUNT or env["BLOB_CONTAINER"] != CONTAINER or str(UUID(identity)) != identity):
+        raise ValueError("invalid_repair_bootstrap_binding")
+    with ManagedIdentityCredential(client_id=identity) as credential, ContainerClient(
+            "https://" + ACCOUNT + ".blob.core.windows.net", CONTAINER, credential=credential
+    ) as storage, tempfile.TemporaryDirectory() as directory:
+        grant = read_verified(storage, ROOT + f"/shards/{shard}/authorization.json", owner_sha, 1 << 15)
+        until = approved_until(grant, proposed_sha, registration_sha, shard, datetime.now(timezone.utc))
+        alarm_at(until, datetime.now(timezone.utc))
+        raw = read_verified(storage, ROOT + "/worker.zip", worker_sha, 1 << 18)
+        archive = Path(directory) / "worker.zip"
+        archive.write_bytes(raw)
+        verify_archive(archive)
+        runpy.run_path(str(archive), run_name="__main__")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as error:
+        print("focused_zero_repair_bootstrap_failed", type(error).__name__, flush=True)
+        raise SystemExit(1)

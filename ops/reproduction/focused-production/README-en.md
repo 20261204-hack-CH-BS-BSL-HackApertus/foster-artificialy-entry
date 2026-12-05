@@ -42,9 +42,11 @@ Use the authorized archive, verified original map, organizer PDFs and ledger, or
 
 Each replay takes the archived first-stage checkpoint bytes as an input. Original checkpoints include generation counters and timing. Independent equality for a newly inferred candidate requires a completed run and comparison with the audited candidate’s bytes. The original baseline reconstruction, the focused CPU smoke tests and a genuine fresh candidate comparison measure different operations. The production registry receipt records 120 passing CPU tests in Azure build `dtkg`. The earlier offline replay source passed 16 synthetic tests with a model substitute. [Offline replay verification](../focused-replay-cpu-proof.json)
 
+The separately registered recovery reuses this inference method for eleven original positions on shard 12. Its stored records have their own worker, grant and journal commitments. [Recovery source, receipt format and replay procedure](zero/README.md)
+
 ## Rebuild the audited CSV from frozen native results
 
-The production packager freezes each accepted native row together with its original PDF and checkpoint hashes. Given the authenticated final audit and its underlying archive, the command below rechecks all 208 accepted records and writes the 200 physical test rows. It also checks authorized per-shard recovery where applicable. This operation reads the privately frozen decisions. A fresh inference uses the replay procedure above. [Archive format and historical packager](packaging/README.md)
+For the primary archive format, the production packager freezes each accepted native row together with its original PDF and checkpoint hashes. Given that format's authenticated final audit and archive, the command below rechecks all 208 accepted records and writes the 200 physical test rows. It also checks recovery recorded within the primary format. A separately registered shard-12 recovery requires the distinct mixed-archive verification described in the recovery guide. [Primary archive format](packaging/README.md) · [Shard-12 recovery](zero/README.md)
 
 ```sh
 python3 -I -B "$PRODUCTION/packaging/repack.py" --archive "$PRIVATE_ARCHIVE" \

@@ -1,0 +1,64 @@
+{
+  "bootstrap_sha256": "750b4946f311022e9a3977636461235bdf9f86287ae3185f98d3245990f85c44",
+  "changed_scope_rejected_with_valid_digest": true,
+  "cpu": 2,
+  "duration_seconds": 126.291,
+  "finish_utc": "2026-12-05T12:23:28.092439+00:00",
+  "format": "foster-focused-shard12-source-verification-v1",
+  "member_sha256": {
+    "__main__.py": "2801054bb23cbd5f1572bc31c8eb6061313b69451d52378211d5738b963055c8",
+    "current.py": "cd922eade2b1be83cf05d3dc6271f6b270101199c4adbd84a981c18a51116fac",
+    "tournament_contract.py": "593fff15ce5dc8e04d97adbbefdf7a904ff4575d8a66fc0b1119a7b69242ec4d",
+    "tournament_worker.py": "2ab05f8b2ea42e670d48ce9462bbbeb5f8582dbdfa451d320802817202580e84"
+  },
+  "model_image_digest": "sha256:cff8889fef6986a96ed040b6efafd3baf8fcd5f6d63573221637d98e25c4b85c",
+  "native_model_forwards": 0,
+  "negative_cli_checks": 4,
+  "new_synthetic_tests": {
+    "packaging": 7,
+    "restoration": 5
+  },
+  "organizer_inputs": 0,
+  "physical_archive_compared": true,
+  "platform": "Ubuntu 24.04 Linux/AMD64",
+  "primary_source_qa": {
+    "receipt_sha256": "b7c04b8de58bdc4590195413de805f15e56765c11728d806cad0f574211bfceb",
+    "run": "dtmt",
+    "tests": 19
+  },
+  "private_canonical_aggregate_sha256": "1cc3c5ee36cacd5ad0d75fd9e36f9410a30a42bf3e7e5faf51b0d8ad2a143851",
+  "private_receipt_sha256": "9a7f9f46d968bd9ed33c0cb4f0ec8231ef99413c2a0a6b88f3157b92f7edf22e",
+  "recovery_source_sha256": "e93320eead48a7d5d6175f071c4b30710c9b898da40bbf2e185c6b8258e23400",
+  "recovery_worker_archive_bytes": 51362,
+  "recovery_worker_archive_sha256": "bfbb420f73ed2d24e79c53bd37f111f9481b2f339e7922ab3ad1ebda4d8003a3",
+  "registration_association_receipt_sha256": "f47305821525e98eb439cf0d09d803850bdfb85748dd496fc447e84b6c99fd9f",
+  "registration_sha256": "e5b6a83725a08ef9a3b10cdf56f49a2e2baa9b0997377d2ae4e8bfa1e56c8670",
+  "run_id": "dtnr",
+  "scope": "OFFLINE_SOURCE_AND_SYNTHETIC_ARCHIVES",
+  "source_sha256": {
+    "reproduction/focused-production/packaging/repack.py": "7cf58b82ee3cd1e7736a92c4a00eebba00df6b5cb6a56fc91713e5bba0c81415",
+    "reproduction/focused-production/packaging/repack_zero.py": "51b1e80bf28b5f35674e2efb3d16bdc2dde1e091bdd78d9392036f4d4c519d06",
+    "reproduction/focused-production/packaging/test_repack.py": "a57f11b52562656b22bf009684c5a0b878c3bb52f1d31d0f5f2a1cb646535dec",
+    "reproduction/focused-production/packaging/test_repack_zero.py": "13d10bb9c0bf3df4d0277d11a26c771aae799f0d961b0e0e814f6ae979bbd121",
+    "reproduction/reconstruct.py": "64ce8f62325d26f1b479789e50f5ea158a4d3d00276548814eec44a91805f26a",
+    "reproduction/replay_focused.py": "9e7b5089a9ad1a0245b57dab34a590101eff31fc61562f54b30781c9e0d1464f",
+    "restore/bootstrap.py.tmpl": "334aab230e5d1fa379e7ae59d59fee53dde8a29d9b180a92a28b196905d6b689",
+    "restore/combined_run.py.tmpl": "b75371cb35cacb6dbf66c80ea140bd537fd40d9e1a76d884272215a4d78483fd",
+    "restore/contract.py.tmpl": "9476c204400efa1ec5eb8f8216a4318dc575aaead50558b16248e73e2e196a49",
+    "restore/restore.py": "2596920e8c057ef7b56ed6ea0229668155f4773d15286d6a9768ffac39dc5a44",
+    "restore/worker.py": "2ab05f8b2ea42e670d48ce9462bbbeb5f8582dbdfa451d320802817202580e84",
+    "zero/bootstrap.py.tmpl": "5a661d6d32584e9f68827be52bbb1450a816e5e62062c6c4a9813420aa4640cd",
+    "zero/current.py.tmpl": "81133cf11eff26687feff334b45834df960cccaaea04f652a9b197bc3b6238f7",
+    "zero/native.py": "2801054bb23cbd5f1572bc31c8eb6061313b69451d52378211d5738b963055c8",
+    "zero/restore_zero.py": "f1984ab2d11823fbadfe1c51663ec9ec11216f06931bb94599d32268d21294da",
+    "zero/test_restore_zero.py": "888b3434d31ba5b4363026608cd11ac8aa7fb469b1484ebeebf09f6074ff2cdb"
+  },
+  "start_utc": "2026-12-05T12:21:21.801628+00:00",
+  "synthetic_scope_checked": true,
+  "upstream_synthetic_qa": {
+    "receipt_sha256": "230fadbaa3322ac14301760d69031f077081d0bffa42df4b214569ebf92b86f6",
+    "run": "dtnf",
+    "tests": 45
+  },
+  "version": 1
+}
