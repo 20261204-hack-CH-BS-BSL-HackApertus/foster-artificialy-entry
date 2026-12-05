@@ -1,0 +1,62 @@
+{
+  "repository": "swiss-ai/Apertus-v1.5-8B",
+  "revision": "1519de0ae7f3d114879291810a58259966f64c99",
+  "files": {
+    "chat_template.jinja": {
+      "size": 16614,
+      "sha256": "d23af2850029e9df88bb017e06e0c14a0462604588f1dbe4f519cdfac3e260e0"
+    },
+    "config.json": {
+      "size": 2607,
+      "sha256": "391963f8b992c8445f68123306c8fb4aff1df62ddb5477989efd5cd2d491b686"
+    },
+    "generation_config.json": {
+      "size": 157,
+      "sha256": "9131f56adebe0d591ba8ddc2d18d18edaf762a1ebce6750b24319c86b1d7d6d5"
+    },
+    "model-apertus-model-00001-of-00004.safetensors": {
+      "size": 4026725622,
+      "sha256": "60d31e2d767d389ba990972a21cd0524e18c1ed39b65fcc727285db613ea81dc"
+    },
+    "model-apertus-model-00002-of-00004.safetensors": {
+      "size": 4701918018,
+      "sha256": "8a0ae0ba1c37a5571276f042085c8f782b6f02c68a888acf1ae35c33b8253bd9"
+    },
+    "model-apertus-model-00003-of-00004.safetensors": {
+      "size": 3791726250,
+      "sha256": "17f4ce43b67eacee899b6f23664d6b457259b2fbc89f5561cd69831d34a412c0"
+    },
+    "model-apertus-model-00004-of-00004.safetensors": {
+      "size": 4697854302,
+      "sha256": "40bf7c8ba48bfe6748b6cf796bfe65cea0115fe74d0aa38ad5fcdb6af2cf3e0d"
+    },
+    "model-vision_tokenizer-model.safetensors": {
+      "size": 872647552,
+      "sha256": "0f358b3c908d216172675cd57184ff6ce310705e385fedfd31c6f34e8197f9c8"
+    },
+    "model-wavtokenizer-model.safetensors": {
+      "size": 305269780,
+      "sha256": "b2632390709c3cb1319d1a0c1387d5364587b8a78a00efa2e93f15185ae82c02"
+    },
+    "model.safetensors.index.json": {
+      "size": 100124,
+      "sha256": "d7277f7abd8d669b6711987f41c90acffadf3a36e8589d7b9172275220836818"
+    },
+    "processor_config.json": {
+      "size": 763,
+      "sha256": "6ac8e5d4654417f54c73ae7d5949371d1269785e34e11ec424682bb652367711"
+    },
+    "special_tokens_map.json": {
+      "size": 552,
+      "sha256": "358c249e2fb29060c6b73157d428853b0c48710deffc8ee670ab1013880946c9"
+    },
+    "tokenizer.json": {
+      "size": 44028400,
+      "sha256": "1f2f6198ea5789e5a90ec7c5ec5cf0d5242cf5b8de007105537c91d777581582"
+    },
+    "tokenizer_config.json": {
+      "size": 2030,
+      "sha256": "43cdc9d1f25c45ae88cd4ee6509ec63a8088a19af1dc7300d13b874a626de871"
+    }
+  }
+}
