@@ -22,6 +22,12 @@ Both requests use the released `swiss-ai/Apertus-v1.5-8B` revision `1519de0ae7f3
 
 Ambas peticiones emplean la revisión indicada de Apertus 8B con cuantización NF4 doble, generación voraz y una llave de apertura obligatoria. La inferencia usa BF16 cuando la GPU lo admite y FP32 en los demás casos. Antes de desplegar en una instalación aislada se pueden preparar las dependencias y el modelo. La variante de desarrollo en Azure lee y conserva los resultados en el almacenamiento privado del equipo.
 
+### Two offline GPU rehearsals / Dos ensayos sin conexión en GPU
+
+On December 5, 2026, the first offline Brev RTX A6000 rehearsal accepted neither of two team-authored PDFs. A replay showed the model returned `CHE` where the schema required the two-letter issuer country `CH`. With the repaired entry at `3a7f5d2e0da4`, both invoices completed OCR, ledger lookup and local Apertus 8B inference. Foster correctly recommended paying one and holding the other. Both full extraction objects differed from their references. The verifier retained no per-field counts. The container had only a loopback network interface, and both temporary hosts were deleted. Sponsor-site acceptance remains outstanding. [Aggregate proof](ops/offline-synthetic-proof.json) · [Reproduction steps](ops/offline-synthetic-run.md)
+
+El 5 de diciembre de 2026, el primer ensayo sin conexión en una RTX A6000 de Brev no aceptó ninguno de los dos PDF creados por el equipo. Al repetir la petición, el modelo devolvió `CHE` para el país del emisor, aunque el esquema exigía `CH`. Con la revisión corregida `3a7f5d2e0da4`, ambas facturas completaron el OCR, la consulta al registro y la inferencia local con Apertus 8B. Foster recomendó correctamente pagar una y retener la otra. Las dos extracciones completas diferían de sus referencias. El verificador no conservó el número de aciertos por campo. El contenedor solo disponía de la interfaz de bucle local y se eliminaron ambos servidores temporales. Queda pendiente la aceptación en las instalaciones del patrocinador. [Resultados verificados](ops/offline-synthetic-proof.md) · [Instrucciones de reproducción](ops/offline-synthetic-run.md)
+
 ## Evidence and decision / Evidencia y decisión
 
 The first model call receives visible page text and the required fields. Its eight top-level groups cover the invoice number, issue and due dates, issuer, payment details, subtotal, total and currency. Unreadable values may be null. A separate evidence check suppresses an issuer UID that cannot be attributed to the supplier on the visible page. The registry supplies flags for known vendors, name/IBAN/UID discrepancies, blacklist matches and possible earlier payment. A second Apertus call receives the extraction and flags and returns `pay` or `not_pay`.
@@ -45,6 +51,12 @@ La métrica oficial multiplica la precisión ponderada de extracción por la exa
 On 5 December 2026, Ubuntu 24.04 validation in Azure Container Registry build `dt3x` passed all 37 organizer scorer tests, 21 offline processing tests, seven HTTP service tests and four checkpoint collector tests. The service tests use a test backend. The four collector tests generate their own invoices and answers to check audit behavior. Competition inference and leaderboard evaluation are separate measurements.
 
 El 5 de diciembre de 2026, la compilación `dt3x` en Ubuntu 24.04 superó las 37 pruebas del evaluador oficial, 21 del procesamiento de documentos, siete del servicio HTTP y cuatro del verificador de resultados. Las pruebas HTTP usan un backend de prueba y las del verificador generan sus propios datos. La inferencia del concurso y la clasificación de Kaggle se evalúan por separado.
+
+### Private adapter release / Publicación privada de los adaptadores
+
+The private Foster-One model repository contains the H200 BF16 and T4 NF4 research decision adapters at revision `1f28be7efe9697707d856f32a9e059b1c0295251`. An authenticated download verified all 10 release files (69,436 bytes). Judges need the owner to grant access. The Kaggle submission used the unadapted Apertus 8B model. [Foster-One on Hugging Face (private)](https://huggingface.co/winsortf/foster-one)
+
+El repositorio privado de Foster-One contiene los dos adaptadores experimentales de decisión, H200 BF16 y T4 NF4, en la revisión `1f28be7efe9697707d856f32a9e059b1c0295251`. Mediante una descarga autenticada se verificaron los 10 archivos de la publicación (69.436 bytes). El jurado necesita que la persona propietaria le conceda acceso. El envío a Kaggle utilizó Apertus 8B sin adaptar. [Foster-One en Hugging Face (privado)](https://huggingface.co/winsortf/foster-one)
 
 ### Decision adapters / Adaptadores de decisión
 
