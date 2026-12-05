@@ -28,17 +28,31 @@ private/
 
 # Python environments and generated weights
 __pycache__/
+.pytest_cache/
 *.py[cod]
 .venv/
 *.safetensors
 *.pt
 *.pth
+*.bin
+*.pkl
+*.pickle
+*.ckpt
+*.joblib
+*.npy
+*.npz
+*.h5
 /checkpoints/
+cache/
+/cache/
+artifacts/
+/artifacts/
 
 # Competition inputs and row-level predictions
 /train/
 /test/
 doc-*.pdf
+submission*.csv
 *.csv
 *.sqlite*
 *.jsonl
