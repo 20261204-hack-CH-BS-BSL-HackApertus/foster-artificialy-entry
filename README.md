@@ -99,6 +99,8 @@ python3 verify/collect.py --dataset "$DATA" --manifest "$PRIVATE/manifest.json" 
   --rows "$PRIVATE/rows" --output "$PRIVATE/verified"
 ```
 
+The [reproduction guide](ops/reproduction/README.md) covers byte-for-byte reconstruction of the original CSV and fresh inference with its historical workers. La [guía de reproducción](ops/reproduction/README.md) explica cómo reconstruir el CSV original byte a byte y repetir la inferencia con sus ejecutores originales.
+
 After verification, the [Kaggle submission guide](ops/kaggle/README.md) explains how to submit the CSV and retrieve its score. Después de verificar el CSV, consulte la [guía de envío a Kaggle](ops/kaggle/README.md) para enviarlo y recuperar su puntuación.
 
 To score a labeled CSV directly with the supplied official implementation, install the locked sponsor dependencies using `uv sync --frozen` inside the development sandbox and run the following command. Para evaluar un CSV etiquetado con el código oficial, instale las dependencias mediante `uv sync --frozen` dentro del entorno de desarrollo y ejecute la orden siguiente.
